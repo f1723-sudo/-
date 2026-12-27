@@ -1,0 +1,2470 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Книжная полка -- Читательский архив</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#EFE6D5">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<link href="https://googleapis.com" rel="stylesheet">
+<script src="https://cloudflare.com"></script>
+<script src="https://cloudflare.com"></script>
+<style id="custom-font-style"></style>
+<style>
+:root {
+  /* 1. Коричневый с бежевым (базовая Светлая готика) */
+  --bg-main: #F7F2E9;
+  --bg-sidebar: #EFE6D5;
+  --bg-card: #FCF9F2;
+  --bg-panel: #EBE0CC;
+  --bg-topbar: #F3EAD8;
+  --ink-main: #2B1D16;
+  --ink-muted: #6B5344;
+  --accent-primary: #5D3A28;
+  --accent-gold: #A67C37;
+  --border-soft: #D6C5A9;
+  --border-ornate: #8C6D46;
+  --heading-font: 'Viaoda Libre', 'Cormorant Unicase', 'Cormorant Garamond', serif;
+  --body-font: 'Lora', Georgia, serif;
+  --custom-wallpaper: none;
+  --shadow: 0 6px 20px rgba(46, 31, 24, 0.11);
+}
+
+/* 2. Синий с белым */
+body.theme-blue-white {
+  --bg-main: #F4F7FB;
+  --bg-sidebar: #E3ECF7;
+  --bg-card: #FFFFFF;
+  --bg-panel: #DCE6F4;
+  --bg-topbar: #E8F0FA;
+  --ink-main: #18283E;
+  --ink-muted: #4C6280;
+  --accent-primary: #24477A;
+  --accent-gold: #6A8EC2;
+  --border-soft: #C5D5EA;
+  --border-ornate: #4B70A3;
+}
+
+/* 3. Чёрный с белым */
+body.theme-black-white {
+  --bg-main: #F6F6F6;
+  --bg-sidebar: #1C1C1C;
+  --bg-card: #FFFFFF;
+  --bg-panel: #EAEAEA;
+  --bg-topbar: #1C1C1C;
+  --ink-main: #141414;
+  --ink-muted: #555555;
+  --accent-primary: #181818;
+  --accent-gold: #7A7A7A;
+  --border-soft: #D0D0D0;
+  --border-ornate: #333333;
+}
+body.theme-black-white .sidebar,
+body.theme-black-white .sidebar h1,
+body.theme-black-white .sidebar .side-nav button,
+body.theme-black-white .sidebar-quote,
+body.theme-black-white .topbar,
+body.theme-black-white .topbar .mini-profile { color: #F5F5F5; }
+body.theme-black-white .side-nav button.active { background: #333333; color: #FFFFFF; border-color: #888; }
+
+/* 4. Бордовый с золотым */
+body.theme-burgundy-gold {
+  --bg-main: #2B1116;
+  --bg-sidebar: #1F0B0F;
+  --bg-card: #38161D;
+  --bg-panel: #471C25;
+  --bg-topbar: #230D11;
+  --ink-main: #F5E6C8;
+  --ink-muted: #D4B98A;
+  --accent-primary: #8E2438;
+  --accent-gold: #D4AF37;
+  --border-soft: #632A36;
+  --border-ornate: #C59B27;
+}
+
+/* 5. Бордовый с белым */
+body.theme-burgundy-white {
+  --bg-main: #FAF6F7;
+  --bg-sidebar: #F2E4E7;
+  --bg-card: #FFFFFF;
+  --bg-panel: #EBD6DB;
+  --bg-topbar: #F5E9EC;
+  --ink-main: #3A151E;
+  --ink-muted: #754450;
+  --accent-primary: #721C2E;
+  --accent-gold: #B06A78;
+  --border-soft: #DFC2C8;
+  --border-ornate: #8C3547;
+}
+
+/* 6. Серебристый с тёмно-зелёным */
+body.theme-silver-green {
+  --bg-main: #15241E;
+  --bg-sidebar: #0F1B16;
+  --bg-card: #1D3028;
+  --bg-panel: #263D34;
+  --bg-topbar: #111F19;
+  --ink-main: #E6ECEA;
+  --ink-muted: #B0C2BC;
+  --accent-primary: #2F5C4B;
+  --accent-gold: #BFC9CA;
+  --border-soft: #385247;
+  --border-ornate: #A6B2B5;
+}
+
+/* 7. Золотой с тёмно-зелёным */
+body.theme-gold-green {
+  --bg-main: #16261E;
+  --bg-sidebar: #101C16;
+  --bg-card: #1E3328;
+  --bg-panel: #284235;
+  --bg-topbar: #122019;
+  --ink-main: #F4EAD2;
+  --ink-muted: #C8BA98;
+  --accent-primary: #2D5A44;
+  --accent-gold: #D4AF37;
+  --border-soft: #3D594B;
+  --border-ornate: #C59B27;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--body-font);
+  background-color: var(--bg-main);
+  background-image: var(--custom-wallpaper), radial-gradient(rgba(166, 124, 55, 0.12) 1px, transparent 0);
+  background-size: cover, 22px 22px;
+  background-attachment: fixed;
+  color: var(--ink-main);
+  min-height: 100vh;
+  line-height: 1.55;
+}
+
+h1, h2, h3, .gothic-heading {
+  font-family: var(--heading-font);
+  letter-spacing: 0.04em;
+  color: var(--ink-main);
+}
+
+.ornate-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  box-shadow: inset 0 0 0 3px var(--bg-card), inset 0 0 0 4px rgba(166, 124, 55, 0.35), var(--shadow);
+  border-radius: 12px;
+  padding: 20px;
+  position: relative;
+}
+
+.gothic-arch-frame {
+  border-radius: 50% 50% 12px 12px / 70px 70px 12px 12px;
+  border-top: 3px solid var(--accent-gold);
+}
+
+.divider {
+  text-align: center;
+  color: var(--accent-gold);
+  margin: 14px 0;
+  font-size: 1rem;
+  letter-spacing: 6px;
+  user-select: none;
+}
+
+button, .btn {
+  font-family: var(--body-font);
+  font-weight: 600;
+  font-size: 0.92rem;
+  background: var(--accent-primary);
+  color: #FAF5EC;
+  border: 1px solid var(--accent-gold);
+  padding: 8px 15px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+button:hover { filter: brightness(1.1); transform: translateY(-1px); }
+button.secondary { background: var(--bg-panel); color: var(--ink-main); border-color: var(--border-ornate); }
+button.danger { background: #6E1E1E; color: #FFF; }
+button.pill-btn { border-radius: 24px; padding: 11px 20px; font-size: 1rem; justify-content: center; }
+
+input, textarea, select {
+  width: 100%;
+  padding: 9px 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-ornate);
+  border-radius: 8px;
+  font-family: var(--body-font);
+  color: var(--ink-main);
+  font-size: 0.92rem;
+  margin-top: 4px;
+  margin-bottom: 12px;
+}
+label { font-size: 0.88rem; font-weight: 600; color: var(--ink-muted); }
+
+/* Экран авторизации */
+#auth-screen { max-width: 410px; margin: 55px auto; padding: 14px; }
+.auth-box { text-align: center; padding: 30px 24px; }
+
+/* Макет с левым боковым меню */
+.app-layout { display: flex; min-height: 100vh; }
+.sidebar {
+  width: 245px;
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border-soft);
+  padding: 20px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+.brand-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px 14px;
+  border-bottom: 1px solid var(--border-soft);
+  margin-bottom: 14px;
+}
+.brand-logo h1 { font-size: 1.5rem; line-height: 1.1; }
+
+.side-nav { display: flex; flex-direction: column; gap: 4px; }
+.side-nav button {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--ink-main);
+  justify-content: flex-start;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 0.92rem;
+  width: 100%;
+}
+.side-nav button:hover { background: rgba(166, 124, 55, 0.14); transform: none; }
+.side-nav button.active {
+  background: var(--bg-card);
+  border-color: var(--border-ornate);
+  color: var(--accent-primary);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.sidebar-quote {
+  margin-top: 16px;
+  padding: 10px;
+  font-size: 0.8rem;
+  font-style: italic;
+  color: var(--ink-muted);
+  border-top: 1px solid var(--border-soft);
+}
+
+.content-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+/* Контрастная верхняя панель для всех тем */
+.topbar {
+  background: var(--bg-topbar);
+  border-bottom: 1px solid var(--border-soft);
+  padding: 12px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.topbar-search { max-width: 320px; width: 100%; margin: 0; }
+.topbar-right { display: flex; align-items: center; gap: 14px; }
+
+.calcifer-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-card);
+  border: 1px solid var(--accent-gold);
+  color: var(--ink-main);
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.calcifer-icon { width: 26px; height: 26px; animation: flameSway 1.6s ease-in-out infinite alternate; }
+@keyframes flameSway { from { transform: scale(1) rotate(-2deg); } to { transform: scale(1.1) rotate(2deg); } }
+
+.mini-profile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ink-main);
+}
+.mini-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent-gold);
+  overflow: hidden;
+  background: var(--bg-panel);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mini-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+main { padding: 24px; max-width: 1120px; width: 100%; margin: 0 auto; }
+.tab-section { display: none; }
+.tab-section.active { display: block; }
+
+/* Главная */
+.hero-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; margin-bottom: 24px; }
+@media (max-width: 860px) {
+  .app-layout { flex-direction: column; }
+  .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border-soft); }
+  .side-nav { flex-direction: row; flex-wrap: wrap; }
+  .side-nav button { width: auto; }
+  .hero-grid { grid-template-columns: 1fr; }
+}
+
+.continue-card { display: flex; gap: 18px; align-items: center; }
+.continue-cover {
+  width: 102px;
+  height: 148px;
+  border-radius: 6px;
+  border: 1.5px solid var(--accent-gold);
+  overflow: hidden;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #FAF5EC;
+  text-align: center;
+}
+.continue-cover img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Деревянные полки */
+.wooden-bookcase {
+  background: rgba(62, 39, 35, 0.08);
+  border: 1.5px solid var(--border-ornate);
+  border-radius: 10px;
+  padding: 20px 18px 0;
+  margin-bottom: 22px;
+}
+.shelf-row { display: flex; align-items: flex-end; gap: 6px; min-height: 190px; padding: 0 10px; overflow-x: auto; }
+.shelf-plank {
+  height: 16px;
+  background: linear-gradient(180deg, #8D6242 0%, #5C3A21 65%, #3D2514 100%);
+  border-radius: 3px;
+  box-shadow: 0 8px 14px rgba(25, 14, 8, 0.35);
+  margin: 0 -18px 20px;
+  border-top: 1px solid #B88B64;
+}
+.book-spine {
+  width: 44px;
+  height: 170px;
+  border-radius: 4px 4px 2px 2px;
+  border: 1px solid rgba(255, 235, 190, 0.35);
+  box-shadow: inset -4px 0 8px rgba(0,0,0,0.3), inset 3px 0 5px rgba(255,255,255,0.18);
+  color: #FAF3E3;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 4px;
+  cursor: pointer;
+  transition: transform 0.2s;
+  flex-shrink: 0;
+}
+.book-spine:hover { transform: translateY(-10px); }
+.spine-title { writing-mode: vertical-rl; font-size: 0.78rem; font-weight: 600; max-height: 110px; overflow: hidden; }
+.spine-emblem { width: 22px; height: 22px; }
+
+/* Витрина карточек */
+.books-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 18px; }
+.book-card { display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; }
+.book-cover-box {
+  height: 200px;
+  border-radius: 6px;
+  border: 1.5px solid var(--accent-gold);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+  position: relative;
+}
+.book-cover-box img { width: 100%; height: 100%; object-fit: cover; }
+.generated-cover {
+  width: 86%;
+  height: 88%;
+  border: 1px solid rgba(250, 243, 227, 0.55);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  text-align: center;
+  color: #FAF3E3;
+}
+.generated-cover svg { width: 52px; height: 52px; margin-bottom: 8px; }
+.badge-pill {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  background: rgba(35, 22, 16, 0.88);
+  color: #F4DFB6;
+  font-size: 0.72rem;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+/* Спектр и чистые медальоны без подписей */
+.swatch-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0 12px; }
+.color-swatch { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #FFF; box-shadow: 0 0 0 1px var(--border-ornate); cursor: pointer; }
+.emblem-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 8px; margin: 8px 0 12px; }
+.emblem-choice {
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 50%;
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--ink-main);
+  margin: auto;
+  transition: 0.15s;
+}
+.emblem-choice:hover { transform: scale(1.06); }
+.emblem-choice.selected { border: 2.5px solid var(--accent-primary); background: var(--bg-panel); }
+.emblem-choice svg { width: 34px; height: 34px; }
+
+/* Страница отдельной книги (как на вашем скриншоте) */
+.book-detail-sheet { max-width: 560px; margin: 0 auto; }
+.book-hero-card { text-align: center; padding: 24px 18px; margin-bottom: 18px; }
+.book-hero-cover {
+  width: 120px;
+  height: 175px;
+  margin: 0 auto 14px;
+  border-radius: 6px;
+  border: 1.5px solid var(--accent-gold);
+  box-shadow: 0 8px 18px rgba(0,0,0,0.18);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #FAF3E3;
+}
+.book-hero-cover img { width: 100%; height: 100%; object-fit: cover; }
+.status-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border: 1px solid var(--border-ornate);
+  border-radius: 6px;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  margin-top: 8px;
+}
+.metrics-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 18px 0;
+  padding: 14px 0;
+  border-top: 1px solid var(--border-soft);
+  border-bottom: 1px solid var(--border-soft);
+}
+.metric-big { font-family: var(--heading-font); font-size: 1.9rem; font-weight: 700; line-height: 1.2; }
+.unit-switch {
+  display: inline-flex;
+  border: 1px solid var(--border-ornate);
+  border-radius: 20px;
+  overflow: hidden;
+}
+.unit-switch button {
+  background: transparent;
+  color: var(--ink-main);
+  border: none;
+  border-radius: 0;
+  padding: 4px 12px;
+  font-size: 0.82rem;
+}
+.unit-switch button.active { background: var(--accent-primary); color: #FAF5EC; }
+
+/* Календарь */
+.cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.cal-weekday { text-align: center; font-weight: 700; font-size: 0.82rem; color: var(--ink-muted); padding-bottom: 4px; }
+.cal-day {
+  min-height: 76px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  padding: 6px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 0.85rem;
+}
+.cal-day:hover { border-color: var(--accent-gold); }
+.cal-day.today { border: 2px solid var(--accent-primary); }
+.cal-day.empty { background: transparent; border: none; cursor: default; }
+.cal-badges { display: flex; flex-wrap: wrap; gap: 3px; font-size: 0.72rem; }
+.cal-dot-book { background: var(--accent-primary); color: #FAF5EC; padding: 1px 5px; border-radius: 4px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-dot-event { background: var(--bg-panel); color: var(--ink-main); border: 1px solid var(--border-ornate); padding: 1px 5px; border-radius: 4px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Таймер и песочные часы */
+.hourglass-stage { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.hourglass-art { width: 130px; height: 150px; margin: 8px 0; }
+.hourglass-art.running { animation: pulseHourglass 2s ease-in-out infinite alternate; }
+@keyframes pulseHourglass { from { transform: scale(1); } to { transform: scale(1.04); } }
+.big-timer-digits { font-size: 2.7rem; font-weight: 700; letter-spacing: 3px; margin: 6px 0; font-family: var(--heading-font); }
+
+/* Модалки и читалка */
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 12, 8, 0.76);
+  z-index: 1000;
+  overflow-y: auto;
+  padding: 20px 12px;
+}
+.modal.open { display: flex; justify-content: center; align-items: flex-start; }
+.modal-body { width: 100%; max-width: 680px; margin: auto; }
+.modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+
+#reader-modal .modal-body { max-width: 900px; }
+#reader-viewport {
+  background: #FCF9F2;
+  border: 1.5px solid var(--border-ornate);
+  padding: 24px;
+  height: 64vh;
+  overflow-y: auto;
+  font-size: 18px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  border-radius: 8px;
+  color: #2B1D16;
+}
+#reader-viewport.sepia { background: #EFE2C6; color: #2B1D16; }
+#reader-viewport.night { background: #211712; color: #E8DBC8; }
+#reader-viewport canvas { display: block; max-width: 100%; margin: 0 auto 14px; border: 1px solid #C5B396; }
+
+.note-item {
+  background: var(--bg-panel);
+  border-left: 3px solid var(--accent-gold);
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border-radius: 0 8px 8px 0;
+  font-size: 0.9rem;
+}
+.bar-track { background: var(--bg-panel); height: 16px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border-soft); }
+.bar-fill { background: var(--accent-primary); height: 100%; transition: width 0.35s; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 720px) { .two-col { grid-template-columns: 1fr; } }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- ЭКРАН ВХОДА -->
+<div id="auth-screen">
+  <div class="ornate-card gothic-arch-frame auth-box">
+    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#A67C37" stroke-width="1.5">
+      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+    </svg>
+    <h1 style="font-size:2.05rem;margin-top:6px;">Книжная полка</h1>
+    <p style="color:var(--ink-muted);font-style:italic;font-size:0.9rem;">Личный архив фолиантов и читательский дневник</p>
+    <div class="divider">❖ ❖ ❖</div>
+    <div style="text-align:left;">
+      <label>Логин</label>
+      <input type="text" id="auth-login" placeholder="Введите логин">
+      <label>Пароль</label>
+      <input type="password" id="auth-pass" placeholder="Введите пароль">
+    </div>
+    <div style="display:flex;gap:10px;margin-top:6px;">
+      <button onclick="handleAuth('login')" style="flex:1;justify-content:center;">Войти</button>
+      <button onclick="handleAuth('register')" class="secondary" style="flex:1;justify-content:center;">Регистрация</button>
+    </div>
+    <p id="auth-msg" style="color:#8B2626;margin-top:10px;font-size:0.88rem;"></p>
+  </div>
+</div>
+
+<!-- ОСНОВНОЙ ИНТЕРФЕЙС -->
+<div id="app-container" class="app-layout hidden">
+  <aside class="sidebar">
+    <div>
+      <div class="brand-logo">
+        <span style="font-size:1.5rem;">🏛️</span>
+        <div>
+          <h1>Книжная<br>полка</h1>
+          <small id="role-badge" style="color:var(--accent-gold);font-weight:700;"></small>
+        </div>
+      </div>
+      <nav class="side-nav" id="side-nav">
+        <button class="active" data-tab="home" onclick="switchTab('home', this)">🏛️ Главная</button>
+        <button data-tab="library" onclick="switchTab('library', this)">📚 Мои полки и книги</button>
+        <button data-tab="wishlist" onclick="switchTab('wishlist', this)">✨ Вишлист</button>
+        <button data-tab="diary" onclick="switchTab('diary', this)">✒️ Читательский дневник</button>
+        <button data-tab="calendar" onclick="switchTab('calendar', this)">🗓️ Календарь</button>
+        <button data-tab="timer" onclick="switchTab('timer', this)">⏳ Таймер чтения</button>
+        <button data-tab="stats" onclick="switchTab('stats', this)">🔥 Статистика</button>
+        <button data-tab="club" onclick="switchTab('club', this)">🤝 Чтение с другом</button>
+        <button data-tab="goals" onclick="switchTab('goals', this)">🎯 Цели на год</button>
+        <button data-tab="theme" onclick="switchTab('theme', this)">🎨 Оформление</button>
+        <button data-tab="admin" id="nav-admin-btn" class="hidden" onclick="switchTab('admin', this)">👑 Архив читателей</button>
+        <button data-tab="profile" onclick="switchTab('profile', this)">🕯️ Профиль</button>
+      </nav>
+    </div>
+    <div>
+      <div class="sidebar-quote">«Чтение -- это окно, через которое читатель видит мир и самого себя.»</div>
+      <button class="secondary" onclick="logout()" style="width:100%;justify-content:center;margin-top:10px;">🚪 Выйти</button>
+    </div>
+  </aside>
+
+  <div class="content-area">
+    <header class="topbar">
+      <input type="text" id="global-search" class="topbar-search" placeholder="Найти книгу, автора или заметку..." oninput="handleGlobalSearch()">
+      <div class="topbar-right">
+        <div class="calcifer-badge" onclick="switchTab('stats', document.querySelector('[data-tab=stats]'))">
+          <span id="calcifer-slot" class="calcifer-icon"></span>
+          <span><span id="topbar-streak">0</span> дн.</span>
+        </div>
+        <div class="mini-profile" onclick="switchTab('profile', document.querySelector('[data-tab=profile]'))">
+          <div class="mini-avatar" id="topbar-avatar">🕯️</div>
+          <span id="topbar-username">Читатель</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- 1. ГЛАВНАЯ -->
+      <section id="tab-home" class="tab-section active">
+        <div class="hero-grid">
+          <div class="ornate-card" id="home-continue-box"></div>
+          <div class="ornate-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <h3>Цель на год</h3>
+              <p id="home-goal-text" style="color:var(--ink-muted);font-size:0.9rem;margin:6px 0 10px;">0 из 24 книг</p>
+              <div class="bar-track"><div class="bar-fill" id="home-goal-bar" style="width:0%"></div></div>
+            </div>
+            <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;">
+              <button onclick="openBookModal()">+ Новая книга</button>
+              <button class="secondary" onclick="markTodayRead()">🔥 Отметить день</button>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h2>Деревянные полки</h2>
+          <button class="secondary" onclick="switchTab('library', document.querySelector('[data-tab=library]'))">Все книги →</button>
+        </div>
+        <div id="home-shelf-preview" class="wooden-bookcase"></div>
+      </section>
+
+      <!-- 2. МОИ ПОЛКИ И КНИГИ -->
+      <section id="tab-library" class="tab-section">
+        <div class="ornate-card" style="padding:14px;margin-bottom:18px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <select id="filter-status" onchange="renderBooks()" style="width:auto;margin:0;">
+              <option value="all">Все статусы</option>
+              <option value="reading">Сейчас читаю</option>
+              <option value="done">Прочитано</option>
+              <option value="planned">В планах</option>
+            </select>
+            <button class="secondary" onclick="setLibraryView('shelf')">🪵 На полках</button>
+            <button class="secondary" onclick="setLibraryView('grid')">🗂 Витрина</button>
+          </div>
+          <button onclick="openBookModal()">+ Добавить книгу</button>
+        </div>
+        <div id="library-shelf-container" class="wooden-bookcase"></div>
+        <div id="books-grid" class="books-grid hidden"></div>
+      </section>
+
+      <!-- 3. СТРАНИЦА ОТДЕЛЬНОЙ КНИГИ (КАК НА СКРИНШОТЕ) -->
+      <section id="tab-book-detail" class="tab-section">
+        <div class="book-detail-sheet">
+          <div style="margin-bottom:12px;display:flex;justify-content:space-between;">
+            <button class="secondary" onclick="switchTab('library', document.querySelector('[data-tab=library]'))">← Назад к полкам</button>
+            <div style="display:flex;gap:8px;">
+              <button class="secondary" onclick="openBookModal(activeBookId)">✎ Изменить</button>
+              <button class="danger" onclick="deleteBook(activeBookId)">✕</button>
+            </div>
+          </div>
+
+          <div class="ornate-card book-hero-card">
+            <div class="book-hero-cover" id="bd-cover"></div>
+            <h1 id="bd-title" style="font-size:1.7rem;">Название</h1>
+            <p id="bd-author" style="color:var(--ink-muted);margin-top:4px;">Автор</p>
+            <div class="status-tag" id="bd-status-tag">📖 Сейчас читаю</div>
+            <div id="bd-rating-display" style="color:var(--accent-gold);font-size:1.2rem;margin-top:8px;"></div>
+          </div>
+
+          <div class="ornate-card">
+            <div style="display:flex;justify-content:space-between;font-size:0.9rem;margin-bottom:6px;">
+              <span style="color:var(--ink-muted);">Прогресс</span>
+              <strong id="bd-progress-pct">0%</strong>
+            </div>
+            <div class="bar-track" style="height:10px;margin-bottom:16px;">
+              <div class="bar-fill" id="bd-progress-bar" style="width:0%"></div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <button class="pill-btn" onclick="continueBookAction()">⏳ Продолжить чтение</button>
+              <button id="bd-finish-btn" class="secondary pill-btn" onclick="openFinishBookModal()">✓ Завершить книгу</button>
+            </div>
+
+            <div class="metrics-split">
+              <div>
+                <small style="color:var(--ink-muted);">Время чтения</small>
+                <div class="metric-big" id="bd-time">0 мин</div>
+              </div>
+              <div>
+                <small style="color:var(--ink-muted);">Прочитано</small>
+                <div style="display:flex;align-items:center;gap:6px;cursor:pointer;" onclick="promptUpdateProgress()">
+                  <span>✎</span>
+                  <span class="metric-big" id="bd-read-num">0</span>
+                </div>
+                <small style="color:var(--ink-muted);" id="bd-read-sub">страниц / 0</small>
+              </div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px;">
+              <span style="font-size:0.9rem;color:var(--ink-muted);" id="bd-sessions-label">🕒 Сессии (0)</span>
+              <div class="unit-switch">
+                <button id="unit-pages-btn" class="active" onclick="setProgressUnit('pages')">Страницы</button>
+                <button id="unit-pct-btn" onclick="setProgressUnit('percent')">%</button>
+              </div>
+            </div>
+
+            <button class="pill-btn" style="width:100%;margin-bottom:16px;" onclick="openDiaryEntryModal(activeBookId)">+ Читательский дневник</button>
+
+            <div id="bd-diary-list" style="margin-bottom:16px;"></div>
+
+            <div style="border-top:1px solid var(--border-soft);padding-top:14px;font-size:0.9rem;">
+              <div style="margin-bottom:10px;"><small style="color:var(--ink-muted);display:block;">Начата</small><strong id="bd-started">--</strong></div>
+              <div id="bd-finished-row" class="hidden" style="margin-bottom:10px;"><small style="color:var(--ink-muted);display:block;">Завершена</small><strong id="bd-finished">--</strong></div>
+              <div style="margin-bottom:10px;"><small style="color:var(--ink-muted);display:block;">Описание</small><p id="bd-desc" style="margin-top:2px;">--</p></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div><small style="color:var(--ink-muted);display:block;">Жанр</small><strong id="bd-genre">Художественная литература</strong></div>
+                <div><small style="color:var(--ink-muted);display:block;">Количество страниц</small><strong id="bd-total-pages">--</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. ВИШЛИСТ -->
+      <section id="tab-wishlist" class="tab-section">
+        <div class="ornate-card">
+          <h2>Вишлист -- хочу прочесть и купить</h2>
+          <p style="color:var(--ink-muted);font-size:0.9rem;">Список желаемых книг. Когда книга появится у вас, перенесите её на полку одним нажатием.</p>
+          <div class="divider">❖ ❖ ❖</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:16px;">
+            <input type="text" id="wish-title" placeholder="Название книги..." style="margin:0;">
+            <input type="text" id="wish-author" placeholder="Автор..." style="margin:0;">
+            <button onclick="addWishlistItem()">+ В вишлист</button>
+          </div>
+          <div id="wishlist-list"></div>
+        </div>
+      </section>
+
+      <!-- 5. ЧИТАТЕЛЬСКИЙ ДНЕВНИК И ЗАМЕТКИ -->
+      <section id="tab-diary" class="tab-section">
+        <div class="ornate-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <h2>Читательский дневник и заметки</h2>
+            <button onclick="openDiaryEntryModal('')">+ Новая запись в дневник</button>
+          </div>
+          <p style="color:var(--ink-muted);font-size:0.9rem;margin-top:4px;">Все ваши цитаты, размышления по ходу чтения, разборы героев и свободные заметки.</p>
+          <div class="divider">❖ ❖ ❖</div>
+          <select id="diary-book-filter" onchange="renderDiaryTab()" style="max-width:300px;">
+            <option value="all">Все книги и свободные заметки</option>
+          </select>
+          <div id="diary-all-list"></div>
+        </div>
+      </section>
+
+      <!-- 6. КАЛЕНДАРЬ -->
+      <section id="tab-calendar" class="tab-section">
+        <div class="ornate-card">
+          <div class="cal-header">
+            <button class="secondary" onclick="changeCalMonth(-1)">← Пред.</button>
+            <h2 id="cal-month-title">Месяц Год</h2>
+            <button class="secondary" onclick="changeCalMonth(1)">След. →</button>
+          </div>
+          <p style="color:var(--ink-muted);font-size:0.85rem;margin-bottom:12px;">Нажмите на любой день, чтобы добавить цель по книге или событие. Прочитанные книги отмечаются автоматически.</p>
+          <div class="cal-grid" style="margin-bottom:6px;">
+            <div class="cal-weekday">Пн</div><div class="cal-weekday">Вт</div><div class="cal-weekday">Ср</div>
+            <div class="cal-weekday">Чт</div><div class="cal-weekday">Пт</div><div class="cal-weekday">Сб</div><div class="cal-weekday">Вс</div>
+          </div>
+          <div class="cal-grid" id="cal-days-grid"></div>
+        </div>
+      </section>
+
+      <!-- 7. ТАЙМЕР ЧТЕНИЯ -->
+      <section id="tab-timer" class="tab-section">
+        <div class="ornate-card hourglass-stage">
+          <h2>Часы сосредоточенного чтения</h2>
+          <div style="max-width:360px;width:100%;margin-top:8px;">
+            <label>Книга для сессии</label>
+            <select id="timer-book-select"></select>
+          </div>
+          <div id="hourglass-visual" class="hourglass-art"></div>
+          <div style="display:flex;gap:8px;margin-bottom:8px;">
+            <button id="tmode-sw" onclick="setTimerMode('stopwatch')">⏱ Секундомер</button>
+            <button id="tmode-cd" class="secondary" onclick="setTimerMode('countdown')">⏳ Таймер</button>
+          </div>
+          <div id="tmode-presets" class="hidden" style="margin-bottom:8px;">
+            <button class="secondary" onclick="setCountdownMinutes(15)">15 мин</button>
+            <button class="secondary" onclick="setCountdownMinutes(30)">30 мин</button>
+            <button class="secondary" onclick="setCountdownMinutes(45)">45 мин</button>
+          </div>
+          <div class="big-timer-digits" id="timer-display">00:00:00</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px;">
+            <button id="timer-start-btn" onclick="toggleTimer()">▶ Старт</button>
+            <button class="secondary" onclick="resetTimer()">↺ Сброс</button>
+            <button onclick="saveTimerSession()">💾 Записать в книгу</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. СТАТИСТИКА -->
+      <section id="tab-stats" class="tab-section">
+        <div class="ornate-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <h2>Статистика и огонёк</h2>
+            <button onclick="markTodayRead()">🔥 Отметить чтение сегодня</button>
+          </div>
+          <div class="divider">❖ ❖ ❖</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px;">
+            <div class="ornate-card" style="text-align:center;">
+              <div id="stats-calcifer-slot" style="width:42px;height:42px;margin:0 auto;"></div>
+              <div style="font-size:1.8rem;font-weight:700;" id="stat-streak">0</div>
+              <small>Дней подряд</small>
+            </div>
+            <div class="ornate-card" style="text-align:center;">
+              <div style="font-size:1.6rem;">⌛</div>
+              <div style="font-size:1.8rem;font-weight:700;" id="stat-time">0 ч 0 м</div>
+              <small>Время чтения</small>
+            </div>
+            <div class="ornate-card" style="text-align:center;">
+              <div style="font-size:1.6rem;">📖</div>
+              <div style="font-size:1.8rem;font-weight:700;" id="stat-done">0 / 0</div>
+              <small>Прочитано</small>
+            </div>
+            <div class="ornate-card" style="text-align:center;">
+              <div style="font-size:1.6rem;">✒️</div>
+              <div style="font-size:1.8rem;font-weight:700;" id="stat-notes">0</div>
+              <small>Записей в дневнике</small>
+            </div>
+          </div>
+          <div id="stats-bars"></div>
+        </div>
+      </section>
+
+      <!-- 9. СОВМЕСТНОЕ ЧТЕНИЕ -->
+      <section id="tab-club" class="tab-section">
+        <div class="ornate-card">
+          <h2>Совместное чтение с другом</h2>
+          <div class="divider">❖ ❖ ❖</div>
+          <div class="two-col">
+            <div class="ornate-card" style="background:var(--bg-panel);">
+              <h3>Создать комнату</h3>
+              <label>Книга</label>
+              <select id="club-book-select"></select>
+              <label>Ваш прогресс (%)</label>
+              <input type="number" id="club-my-progress" min="0" max="100" value="15">
+              <button onclick="createClubRoom()" style="width:100%;justify-content:center;">Создать</button>
+            </div>
+            <div class="ornate-card" style="background:var(--bg-panel);">
+              <h3>Войти по коду / ссылке</h3>
+              <label>Код приглашения</label>
+              <textarea id="club-invite-input" rows="3" placeholder="Вставьте код или ссылку друга..."></textarea>
+              <button class="secondary" onclick="joinClubByCode()" style="width:100%;justify-content:center;">Присоединиться</button>
+            </div>
+          </div>
+          <div class="divider">❧ Активные комнаты ❧</div>
+          <div id="club-rooms-list"></div>
+        </div>
+      </section>
+
+      <!-- 10. ЦЕЛИ НА ГОД -->
+      <section id="tab-goals" class="tab-section">
+        <div class="ornate-card">
+          <h2>Книжные цели на год</h2>
+          <div class="divider">❖ ❖ ❖</div>
+          <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px;">
+            <div style="max-width:220px;">
+              <label>Цель книг на год</label>
+              <input type="number" id="goal-target-input" min="1" max="500" value="24" style="margin:0;">
+            </div>
+            <button onclick="saveYearGoalTarget()">Сохранить</button>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <strong>Выполнение</strong>
+            <span id="goal-progress-label">0 / 24 (0%)</span>
+          </div>
+          <div class="bar-track" style="height:20px;margin-bottom:16px;">
+            <div class="bar-fill" id="goal-progress-bar" style="width:0%"></div>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:12px;">
+            <input type="text" id="new-goal-book" placeholder="Добавить книгу в план года..." style="margin:0;">
+            <button onclick="addGoalBookItem()">+ Добавить</button>
+          </div>
+          <div id="goal-items-list"></div>
+        </div>
+      </section>
+
+      <!-- 11. ОФОРМЛЕНИЕ (ДЛЯ ЧИТАТЕЛЯ -- 7 ТЕМ, ДЛЯ АДМИНА -- ПОЛНАЯ КАСТОМИЗАЦИЯ) -->
+      <section id="tab-theme" class="tab-section">
+        <div class="ornate-card">
+          <h2>Выбор цветовой атмосферы</h2>
+          <p style="color:var(--ink-muted);font-size:0.9rem;margin-bottom:14px;">Выберите одно из 7 сочетаний оттенков для вашего читательского зала:</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-bottom:18px;">
+            <button class="secondary" onclick="applyPresetTheme('')">🤎 Коричневый с бежевым</button>
+            <button class="secondary" onclick="applyPresetTheme('theme-blue-white')">💙 Синий с белым</button>
+            <button class="secondary" onclick="applyPresetTheme('theme-black-white')">🖤 Чёрный с белым</button>
+            <button class="secondary" onclick="applyPresetTheme('theme-burgundy-gold')">🍷 Бордовый с золотым</button>
+            <button class="secondary" onclick="applyPresetTheme('theme-burgundy-white')">🥀 Бордовый с белым</button>
+            <button class="secondary" onclick="applyPresetTheme('theme-silver-green')">🌲 Серебристый с тёмно-зелёным</button>
+            <button class="secondary" onclick="applyPresetTheme('theme-gold-green')">🌿 Золотой с тёмно-зелёным</button>
+          </div>
+
+          <!-- БЛОК ТОЛЬКО ДЛЯ АДМИНИСТРАТОРА (Julia) -->
+          <div id="admin-custom-studio" class="hidden">
+            <div class="divider">👑 Мастерская администратора 👑</div>
+            <div class="two-col">
+              <div class="ornate-card" style="background:var(--bg-panel);">
+                <h3>Свои обои / фон страниц</h3>
+                <input type="file" accept="image/*" onchange="uploadCustomAsset(event, 'wallpaper')">
+                <button class="secondary" onclick="clearCustomAsset('wallpaper')">Сбросить фон</button>
+              </div>
+              <div class="ornate-card" style="background:var(--bg-panel);">
+                <h3>Шрифт заголовков (.ttf / .otf)</h3>
+                <input type="file" accept=".ttf,.otf,.woff,.woff2" onchange="uploadCustomFont(event)">
+                <button class="secondary" onclick="clearCustomAsset('font')">Стандартный шрифт</button>
+              </div>
+              <div class="ornate-card" style="background:var(--bg-panel);">
+                <h3>Стикер песочных часов</h3>
+                <input type="file" accept="image/*" onchange="uploadCustomAsset(event, 'hourglass')">
+                <button class="secondary" onclick="clearCustomAsset('hourglass')">Вернуть стандартные</button>
+              </div>
+              <div class="ornate-card" style="background:var(--bg-panel);">
+                <h3>Картинка огонька</h3>
+                <input type="file" accept="image/*" onchange="uploadCustomAsset(event, 'calcifer')">
+                <button class="secondary" onclick="clearCustomAsset('calcifer')">Вернуть Кальцифера</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 12. АРХИВ ЧИТАТЕЛЕЙ (ТОЛЬКО ДЛЯ АДМИНА Julia) -->
+      <section id="tab-admin" class="tab-section">
+        <div class="ornate-card">
+          <h2>👑 Архив всех читателей</h2>
+          <p style="color:var(--ink-muted);font-size:0.9rem;">Просмотр полок, книг и заметок других пользователей в этом архиве.</p>
+          <div class="divider">❖ ❖ ❖</div>
+          <div id="admin-users-list"></div>
+        </div>
+      </section>
+
+      <!-- 13. ПРОФИЛЬ -->
+      <section id="tab-profile" class="tab-section">
+        <div class="ornate-card">
+          <h2>Профиль читателя</h2>
+          <div class="divider">❧ ❦ ❧</div>
+          <div class="two-col">
+            <div>
+              <div style="width:136px;height:136px;border-radius:50%;border:3px solid var(--accent-gold);overflow:hidden;margin:0 auto 12px;background:var(--bg-panel);display:flex;align-items:center;justify-content:center;" id="profile-avatar-box">🕯️</div>
+              <div style="text-align:center;margin-bottom:12px;">
+                <label class="btn secondary" style="cursor:pointer;">
+                  Загрузить своё фото
+                  <input type="file" accept="image/*" style="display:none;" onchange="uploadAvatar(event)">
+                </label>
+              </div>
+              <label>Или выберите гравюрный медальон:</label>
+              <div class="emblem-grid" id="profile-emblem-picker"></div>
+            </div>
+            <div>
+              <label>Имя</label>
+              <input type="text" id="prof-name">
+              <label>Статус / Девиз</label>
+              <input type="text" id="prof-status">
+              <label>Любимая книга</label>
+              <select id="prof-fav-book"></select>
+              <label>О себе</label>
+              <textarea id="prof-bio" rows="3"></textarea>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <button onclick="saveProfile()">Сохранить</button>
+                <button class="secondary" onclick="exportBackup()">⬇ Скачать JSON</button>
+                <label class="btn secondary" style="cursor:pointer;margin:0;">
+                  ⬆ Загрузить JSON
+                  <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)">
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<!-- МОДАЛКА: ДОБАВИТЬ / РЕДАКТИРОВАТЬ КНИГУ -->
+<div id="book-modal" class="modal">
+  <div class="modal-body ornate-card">
+    <div class="modal-head">
+      <h2 id="book-modal-title">Новый фолиант</h2>
+      <button class="secondary" onclick="closeModal('book-modal')">✕</button>
+    </div>
+    <input type="hidden" id="edit-book-id">
+    <div class="two-col" style="gap:10px;">
+      <div>
+        <label>Название *</label>
+        <input type="text" id="book-title" placeholder="Тартюф, или Обманщик">
+      </div>
+      <div>
+        <label>Автор *</label>
+        <input type="text" id="book-author" placeholder="Мольер">
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+      <div>
+        <label>Формат</label>
+        <select id="book-format" onchange="toggleEbookUpload()">
+          <option value="paper">📖 Печатная</option>
+          <option value="ebook">📱 Электронная</option>
+        </select>
+      </div>
+      <div>
+        <label>Статус</label>
+        <select id="book-status" onchange="toggleRatingFieldInModal()">
+          <option value="reading">Сейчас читаю</option>
+          <option value="planned">В планах</option>
+          <option value="done">Прочитано</option>
+        </select>
+      </div>
+      <div>
+        <label>Всего страниц</label>
+        <input type="number" id="book-pages" min="1" placeholder="320">
+      </div>
+    </div>
+
+    <div class="two-col" style="gap:10px;">
+      <div>
+        <label>Жанр</label>
+        <input type="text" id="book-genre" placeholder="Классика, драма, фэнтези...">
+      </div>
+      <div id="modal-rating-wrap" class="hidden">
+        <label>Оценка (доступна для прочитанных)</label>
+        <select id="book-rating">
+          <option value="0">Без оценки</option>
+          <option value="5">★★★★★</option>
+          <option value="4">★★★★☆</option>
+          <option value="3">★★★☆☆</option>
+          <option value="2">★★☆☆☆</option>
+          <option value="1">★☆☆☆☆</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="ebook-upload-box" class="hidden" style="background:var(--bg-panel);padding:10px;border-radius:8px;margin-bottom:12px;">
+      <label>Файл книги (.fb2, .txt, .pdf, .docx)</label>
+      <input type="file" id="book-file-input" accept=".pdf,.docx,.fb2,.txt">
+      <small id="book-file-status"></small>
+    </div>
+
+    <div style="background:var(--bg-panel);padding:12px;border-radius:8px;margin-bottom:12px;">
+      <label>Цвет переплёта и корешка</label>
+      <div class="swatch-row">
+        <div class="color-swatch" style="background:#5D3A28;" onclick="setBookColor('#5D3A28')"></div>
+        <div class="color-swatch" style="background:#6D2929;" onclick="setBookColor('#6D2929')"></div>
+        <div class="color-swatch" style="background:#2E4033;" onclick="setBookColor('#2E4033')"></div>
+        <div class="color-swatch" style="background:#24477A;" onclick="setBookColor('#24477A')"></div>
+        <div class="color-swatch" style="background:#1C1C1C;" onclick="setBookColor('#1C1C1C')"></div>
+        <div class="color-swatch" style="background:#8C6D46;" onclick="setBookColor('#8C6D46')"></div>
+        <input type="color" id="book-color" value="#5D3A28" style="width:46px;height:30px;padding:2px;margin:0;cursor:pointer;">
+      </div>
+
+      <label>Значок-медальон (если обложка не загружена)</label>
+      <div class="emblem-grid" id="book-emblem-picker"></div>
+
+      <label>Или загрузите картинку обложки</label>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input type="text" id="book-cover-url" placeholder="https://... или выберите файл" style="margin:0;">
+        <label class="btn secondary" style="margin:0;cursor:pointer;white-space:nowrap;">
+          Файл
+          <input type="file" accept="image/*" style="display:none;" onchange="handleCoverFile(event)">
+        </label>
+      </div>
+    </div>
+
+    <label>Описание / Аннотация</label>
+    <textarea id="book-desc" rows="2"></textarea>
+
+    <button onclick="saveBook()" style="width:100%;justify-content:center;">Сохранить на полку</button>
+  </div>
+</div>
+
+<!-- МОДАЛКА: ЗАВЕРШЕНИЕ КНИГИ И ОЦЕНКА ПОСЛЕ ПРОЧТЕНИЯ -->
+<div id="finish-modal" class="modal">
+  <div class="modal-body ornate-card" style="max-width:440px;">
+    <div class="modal-head">
+      <h2>Завершение книги</h2>
+      <button class="secondary" onclick="closeModal('finish-modal')">✕</button>
+    </div>
+    <p style="color:var(--ink-muted);font-size:0.9rem;margin-bottom:12px;">Поздравляем с прочтением! Книга будет отмечена в календаре на выбранную дату, и теперь вы можете её оценить.</p>
+    <label>Дата окончания чтения</label>
+    <input type="date" id="finish-date-input">
+    <label>Ваша оценка книге</label>
+    <select id="finish-rating-input">
+      <option value="5">★★★★★ (5 -- Восхитительно)</option>
+      <option value="4">★★★★☆ (4 -- Очень хорошо)</option>
+      <option value="3">★★★☆☆ (3 -- Неплохо)</option>
+      <option value="2">★★☆☆☆ (2 -- На любителя)</option>
+      <option value="1">★☆☆☆☆ (1 -- Не понравилось)</option>
+      <option value="0">Оставить без оценки</option>
+    </select>
+    <label>Короткий итоговый отзыв (необязательно)</label>
+    <textarea id="finish-review-input" rows="2" placeholder="Ваше впечатление после финала..."></textarea>
+    <button onclick="confirmFinishBook()" style="width:100%;justify-content:center;">✓ Подтвердить прочтение</button>
+  </div>
+</div>
+
+<!-- МОДАЛКА: НОВАЯ ЗАПИСЬ В ЧИТАТЕЛЬСКИЙ ДНЕВНИК -->
+<div id="diary-modal" class="modal">
+  <div class="modal-body ornate-card" style="max-width:500px;">
+    <div class="modal-head">
+      <h2>Запись в читательский дневник</h2>
+      <button class="secondary" onclick="closeModal('diary-modal')">✕</button>
+    </div>
+    <label>Книга (или оставьте свободной заметкой)</label>
+    <select id="diary-entry-book"></select>
+    <label>Тип записи</label>
+    <select id="diary-entry-type">
+      <option value="❝ Цитата">❝ Цитата</option>
+      <option value="💭 Мысли и эмоции">💭 Мысли и эмоции</option>
+      <option value="🎭 Разбор героев">🎭 Разбор героев</option>
+      <option value="📜 Итоговый отзыв">📜 Итоговый отзыв</option>
+      <option value="✒️ Свободная заметка">✒️ Свободная заметка</option>
+    </select>
+    <label>Страница (необязательно)</label>
+    <input type="text" id="diary-entry-page" placeholder="Например: стр. 42">
+    <label>Текст записи *</label>
+    <textarea id="diary-entry-text" rows="4" placeholder="Запишите цитату, размышление или заметку..."></textarea>
+    <button onclick="saveDiaryEntry()" style="width:100%;justify-content:center;">Сохранить в дневник</button>
+  </div>
+</div>
+
+<!-- МОДАЛКА: СОБЫТИЕ В КАЛЕНДАРЕ -->
+<div id="cal-modal" class="modal">
+  <div class="modal-body ornate-card" style="max-width:440px;">
+    <div class="modal-head">
+      <h2 id="cal-modal-date-title">Дата</h2>
+      <button class="secondary" onclick="closeModal('cal-modal')">✕</button>
+    </div>
+    <div id="cal-day-items" style="margin-bottom:14px;"></div>
+    <div class="divider">❖ Добавить цель или событие ❖</div>
+    <label>Тип</label>
+    <select id="cal-event-type">
+      <option value="🎯 Цель по книге">🎯 Цель по книге</option>
+      <option value="🕯️ Книжное событие">🕯️ Книжное событие</option>
+    </select>
+    <label>Описание</label>
+    <input type="text" id="cal-event-text" placeholder="Например: Дочитать 5 глав или встреча клуба">
+    <button onclick="addCalendarEvent()" style="width:100%;justify-content:center;">+ Добавить в календарь</button>
+  </div>
+</div>
+
+<!-- МОДАЛКА: ВСТРОЕННАЯ ЧИТАЛКА (PDF, DOCX, FB2, TXT) -->
+<div id="reader-modal" class="modal">
+  <div class="modal-body ornate-card">
+    <div class="modal-head">
+      <h2 id="reader-book-title">Чтение</h2>
+      <button class="secondary" onclick="closeModal('reader-modal')">Закрыть ✕</button>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center;">
+      <button class="secondary" onclick="changeFontSize(-2)">A-</button>
+      <button class="secondary" onclick="changeFontSize(2)">A+</button>
+      <button class="secondary" onclick="setReaderTheme('')">Пергамент</button>
+      <button class="secondary" onclick="setReaderTheme('sepia')">Сепия</button>
+      <button class="secondary" onclick="setReaderTheme('night')">Ночь</button>
+      <button onclick="saveSelectionAsQuote()">❝ В дневник</button>
+      <button id="pdf-external-btn" class="secondary hidden" onclick="openPdfExternal()">↗ Открыть PDF в браузере</button>
+    </div>
+    <div id="reader-viewport"></div>
+  </div>
+</div>
+
+<script>
+// Настройка PDF.js воркера
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
+}
+
+let currentUserKey = null;
+let appData = null;
+let activeBookId = null;
+let libraryViewMode = 'shelf';
+let selectedEmblemKey = 'cat';
+let progressUnitMode = 'pages';
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+let selectedCalDate = '';
+let currentPdfBlobUrl = '';
+
+// Встроенные векторные иллюстрации (Кальцифер, Песочные часы и 10 медальонов БЕЗ подписей, включая розу и замок)
+const CALCIFER_SVG = `<svg viewBox="0 0 100 110" width="100%" height="100%">
+  <defs>
+    <radialGradient id="calcGlow" cx="50%" cy="62%" r="48%">
+      <stop offset="0%" stop-color="#FFF59D"/><stop offset="55%" stop-color="#FF9800"/><stop offset="100%" stop-color="#D84315"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="50" cy="98" rx="30" ry="6" fill="rgba(62,39,35,0.25)"/>
+  <path d="M50 8 C54 24, 65 28, 62 42 C72 34, 80 46, 76 60 C86 64, 84 82, 74 90 C62 98, 36 98, 25 89 C15 80, 14 62, 24 55 C19 42, 29 31, 38 39 C36 25, 46 20, 50 8 Z" fill="url(#calcGlow)" stroke="#4E2615" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M50 2 C53 7, 51 12, 49 12 C47 11, 48 6, 50 2 Z" fill="#FF7043" stroke="#4E2615" stroke-width="1.5"/>
+  <circle cx="38" cy="65" r="7.5" fill="#FFFDE7" stroke="#3E2723" stroke-width="2"/><circle cx="39" cy="65" r="3.2" fill="#2B1D16"/>
+  <circle cx="62" cy="63" r="7.5" fill="#FFFDE7" stroke="#3E2723" stroke-width="2"/><circle cx="61" cy="63" r="3.2" fill="#2B1D16"/>
+</svg>`;
+
+const HOURGLASS_SVG = `<svg viewBox="0 0 140 160" width="100%" height="100%">
+  <ellipse cx="70" cy="144" rx="52" ry="11" fill="#A67C37" stroke="#3E2723" stroke-width="2.5"/>
+  <ellipse cx="70" cy="140" rx="48" ry="8" fill="#D7B98E" stroke="#3E2723" stroke-width="2"/>
+  <path d="M36 26 L36 136 M104 26 L104 136" stroke="#6D4C3D" stroke-width="9" stroke-linecap="round"/>
+  <path d="M36 26 L36 136 M104 26 L104 136" stroke="#C59B6D" stroke-width="4" stroke-dasharray="10 8" stroke-linecap="round"/>
+  <path d="M44 26 C44 58, 66 72, 66 80 C66 88, 44 102, 44 136 L96 136 C96 102, 74 88, 74 80 C74 72, 96 58, 96 26 Z" fill="rgba(235,245,248,0.65)" stroke="#3E2723" stroke-width="2.2"/>
+  <path d="M51 54 C56 66, 67 74, 70 78 C73 74, 84 66, 89 54 Z" fill="#C99649"/>
+  <line x1="70" y1="80" x2="70" y2="118" stroke="#C99649" stroke-width="2" stroke-dasharray="3 3"/>
+  <path d="M47 135 C54 115, 65 110, 70 110 C75 110, 86 115, 93 135 Z" fill="#C99649"/>
+  <ellipse cx="70" cy="22" rx="52" ry="11" fill="#8D6242" stroke="#3E2723" stroke-width="2.5"/>
+  <ellipse cx="70" cy="19" rx="48" ry="8" fill="#E6CFA8" stroke="#3E2723" stroke-width="2"/>
+</svg>`;
+
+const EMBLEMS = {
+  cat: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><circle cx="32" cy="32" r="29" stroke-dasharray="3 2"/><path d="M22 16 A12 12 0 1 0 34 28 A9 9 0 1 1 22 16 Z" fill="currentColor" opacity="0.35"/><path d="M35 48 C35 38, 37 32, 35 26 L32 21 L37 23 L41 21 L40 26 C44 31, 45 40, 43 48 Z" fill="currentColor"/><path d="M43 46 C49 46, 51 40, 48 36" stroke-linecap="round"/></svg>`,
+  rose: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><circle cx="32" cy="32" r="29" stroke-dasharray="3 2"/><path d="M32 34 C23 33, 21 23, 28 18 C31 16, 36 16, 39 20 C44 25, 40 34, 32 34 Z" fill="currentColor" opacity="0.25"/><path d="M28 24 C29 20, 35 20, 36 24 C37 28, 30 30, 29 26 C28 23, 33 22, 34 25"/><path d="M32 34 L32 51 M32 42 L24 38 M32 45 L40 41" stroke-linecap="round"/></svg>`,
+  castle: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><circle cx="32" cy="32" r="29" stroke-dasharray="3 2"/><path d="M18 48 V28 L22 20 L26 28 V34 H38 V24 L42 15 L46 24 V48 Z" fill="currentColor" opacity="0.25"/><path d="M18 48 V28 L22 20 L26 28 V34 H38 V24 L42 15 L46 24 V48 H18 Z M30 48 V40 A2 2 0 0 1 34 40 V48"/><circle cx="24" cy="15" r="3" fill="currentColor" opacity="0.5"/></svg>`,
+  key: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><circle cx="32" cy="32" r="29" stroke-dasharray="3 2"/><circle cx="32" cy="20" r="7"/><circle cx="32" cy="20" r="3"/><path d="M32 27 L32 49 M32 41 L39 41 M32 46 L38 46" stroke-linecap="round"/></svg>`,
+  candle: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><circle cx="32" cy="32" r="29" stroke-dasharray="3 2"/><rect x="27" y="26" width="10" height="20" rx="1"/><path d="M32 14 C35 19, 35 22, 32 24 C29 22, 29 19, 32 14 Z" fill="currentColor"/><path d="M20 46 L44 46 M22 50 L42 50" stroke-linecap="round"/></svg>`,
+  quill: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><circle cx="32" cy="32" r="29" stroke-dasharray="3 2"/><path d="M44 14 C32 16, 22 28, 20 46 C28 42, 38 34, 44 14 Z"/><path d="M18 50 L42 18" stroke-linecap="round"/></svg>`,
+  glasses: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><circle cx="32" cy="32" r="29" stroke-dasharray="3 2"/><circle cx="22" cy="34" r="7"/><circle cx="42" cy="34" r="7"/><path d="M29 34 Q32 31 35 34 M15 34 L12 28 M49 34 L52 28"/></svg>`,
+  raven: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><circle cx="32" cy="32" r="29" stroke-dasharray="3 2"/><path d="M16 24 Q28 16 36 28 Q44 20 50 26 Q42 36 32 38 L22 46 L26 36 Q18 32 16 24 Z" fill="currentColor" opacity="0.8"/></svg>`,
+  masks: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><circle cx="32" cy="32" r="29" stroke-dasharray="3 2"/><path d="M18 18 H34 V30 Q26 38 18 30 Z"/><path d="M22 27 Q26 31 30 27"/><path d="M30 28 H46 V40 Q38 48 30 40 Z"/><path d="M34 40 Q38 36 42 40"/></svg>`,
+  ghost: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><circle cx="32" cy="32" r="29" stroke-dasharray="3 2"/><path d="M22 20 L32 14 L42 20" stroke-width="2.5"/><path d="M22 48 L22 28 A10 10 0 0 1 42 28 L42 48 L37 44 L32 48 L27 44 Z"/><circle cx="28" cy="29" r="3" fill="currentColor"/><circle cx="36" cy="29" r="3" fill="currentColor"/><line x1="31" y1="29" x2="33" y2="29"/></svg>`
+};
+
+// IndexedDB для файлов книг и кастомных картинок
+const dbPromise = new Promise((resolve, reject) => {
+  const req = indexedDB.open('LightGothBookshelfV3', 1);
+  req.onupgradeneeded = e => e.target.result.createObjectStore('files');
+  req.onsuccess = e => resolve(e.target.result);
+  req.onerror = e => reject(e);
+});
+
+async function saveFileToDB(key, val) {
+  const db = await dbPromise;
+  return new Promise((res, rej) => {
+    const tx = db.transaction('files', 'readwrite');
+    tx.objectStore('files').put(val, key);
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej();
+  });
+}
+
+async function getFileFromDB(key) {
+  const db = await dbPromise;
+  return new Promise(res => {
+    const tx = db.transaction('files', 'readonly');
+    const req = tx.objectStore('files').get(key);
+    req.onsuccess = () => res(req.result);
+    req.onerror = () => res(null);
+  });
+}
+
+// Предустановленные аккаунты: Julia (Админ, пароль 2008) и JuliaCh (Читатель, пароль 202020)
+function ensureDefaultAccounts() {
+  const adminKey = 'lg_v3_user_julia';
+  if (!localStorage.getItem(adminKey)) {
+    localStorage.setItem(adminKey, JSON.stringify({
+      login: 'Julia', pass: '2008', role: 'admin',
+      profile: { name: 'Julia', status: 'Хранительница архива', bio: '', avatar: '', emblem: 'rose', favBookId: '' },
+      books: [], wishlist: [], freeNotes: [], calendarEvents: {},
+      stats: { totalSeconds: 0, streak: 0, lastReadDate: '' },
+      goals: { targetCount: 24, items: [] }, clubRooms: [], theme: { preset: '' }
+    }));
+  }
+  const readerKey = 'lg_v3_user_juliach';
+  if (!localStorage.getItem(readerKey)) {
+    localStorage.setItem(readerKey, JSON.stringify({
+      login: 'JuliaCh', pass: '202020', role: 'reader',
+      profile: { name: 'JuliaCh', status: 'Среди страниц...', bio: '', avatar: '', emblem: 'cat', favBookId: '' },
+      books: [], wishlist: [], freeNotes: [], calendarEvents: {},
+      stats: { totalSeconds: 0, streak: 0, lastReadDate: '' },
+      goals: { targetCount: 24, items: [] }, clubRooms: [], theme: { preset: '' }
+    }));
+  }
+}
+
+function handleAuth(mode) {
+  ensureDefaultAccounts();
+  const login = document.getElementById('auth-login').value.trim();
+  const pass = document.getElementById('auth-pass').value.trim();
+  const msg = document.getElementById('auth-msg');
+  if (!login || !pass) { msg.textContent = 'Введите логин и пароль.'; return; }
+
+  const key = 'lg_v3_user_' + login.toLowerCase();
+  const existing = localStorage.getItem(key);
+
+  if (mode === 'register') {
+    if (existing) { msg.textContent = 'Такой логин уже занят. Нажмите «Войти».'; return; }
+    appData = {
+      login, pass, role: 'reader',
+      profile: { name: login, status: 'Среди витражей и книг...', bio: '', avatar: '', emblem: 'cat', favBookId: '' },
+      books: [], wishlist: [], freeNotes: [], calendarEvents: {},
+      stats: { totalSeconds: 0, streak: 0, lastReadDate: '' },
+      goals: { targetCount: 24, items: [] }, clubRooms: [], theme: { preset: '' }
+    };
+    localStorage.setItem(key, JSON.stringify(appData));
+  } else {
+    if (!existing) { msg.textContent = 'Пользователь не найден.'; return; }
+    const parsed = JSON.parse(existing);
+    if (parsed.pass !== pass) { msg.textContent = 'Неверный пароль.'; return; }
+    appData = parsed;
+  }
+
+  currentUserKey = key;
+  localStorage.setItem('lg_v3_active_session', key);
+  initApp();
+}
+
+function saveState() {
+  if (currentUserKey && appData) localStorage.setItem(currentUserKey, JSON.stringify(appData));
+}
+
+function logout() {
+  localStorage.removeItem('lg_v3_active_session');
+  location.reload();
+}
+
+async function initApp() {
+  document.getElementById('auth-screen').classList.add('hidden');
+  document.getElementById('app-container').classList.remove('hidden');
+
+  // Разграничение прав: Админ (Julia) vs Обычный читатель
+  const isAdmin = appData.role === 'admin' || appData.login.toLowerCase() === 'julia';
+  document.getElementById('role-badge').textContent = isAdmin ? '👑 Администратор' : 'Читатель';
+  document.getElementById('admin-custom-studio').classList.toggle('hidden', !isAdmin);
+  document.getElementById('nav-admin-btn').classList.toggle('hidden', !isAdmin);
+
+  renderEmblemPickers();
+  await applySavedCustomAssets();
+  checkStreakContinuity();
+  updateTopbarUI();
+  renderHome();
+  renderBooks();
+  populateTimerBooks();
+  checkIncomingClubLink();
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  ensureDefaultAccounts();
+  const saved = localStorage.getItem('lg_v3_active_session');
+  if (saved && localStorage.getItem(saved)) {
+    currentUserKey = saved;
+    appData = JSON.parse(localStorage.getItem(saved));
+    initApp();
+  }
+});
+// Навигация и поиск
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('#side-nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tabId).classList.add('active');
+  if (btn) btn.classList.add('active');
+
+  if (tabId === 'home') renderHome();
+  if (tabId === 'library') renderBooks();
+  if (tabId === 'wishlist') renderWishlist();
+  if (tabId === 'diary') renderDiaryTab();
+  if (tabId === 'calendar') renderCalendar();
+  if (tabId === 'timer') populateTimerBooks();
+  if (tabId === 'stats') renderStats();
+  if (tabId === 'club') renderClubUI();
+  if (tabId === 'goals') renderGoalsUI();
+  if (tabId === 'admin') renderAdminPanel();
+  if (tabId === 'profile') loadProfileUI();
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function handleGlobalSearch() {
+  const q = document.getElementById('global-search').value.trim();
+  if (q && !document.getElementById('tab-library').classList.contains('active')) {
+    switchTab('library', document.querySelector('[data-tab=library]'));
+  }
+  renderBooks();
+}
+
+// Кастомное оформление (палитры для всех + мастерская админа)
+function applyPresetTheme(cls) {
+  appData.theme = appData.theme || {};
+  appData.theme.preset = cls;
+  document.body.className = cls;
+  saveState();
+}
+
+async function uploadCustomAsset(event, type) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async ev => {
+    await saveFileToDB('global_asset_' + type, ev.target.result);
+    await applySavedCustomAssets();
+    alert('Оформление обновлено!');
+  };
+  reader.readAsDataURL(file);
+}
+
+async function uploadCustomFont(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async ev => {
+    await saveFileToDB('global_asset_font', ev.target.result);
+    await applySavedCustomAssets();
+    alert('Шрифт заголовков установлен!');
+  };
+  reader.readAsDataURL(file);
+}
+
+async function clearCustomAsset(type) {
+  await saveFileToDB('global_asset_' + type, null);
+  await applySavedCustomAssets();
+  alert('Сброшено на стандартное.');
+}
+
+async function applySavedCustomAssets() {
+  document.body.className = appData.theme?.preset || '';
+
+  const wallpaper = await getFileFromDB('global_asset_wallpaper');
+  document.documentElement.style.setProperty('--custom-wallpaper', wallpaper ? `url("${wallpaper}")` : 'none');
+
+  const customFont = await getFileFromDB('global_asset_font');
+  const fontStyle = document.getElementById('custom-font-style');
+  fontStyle.textContent = customFont
+    ? `@font-face { font-family: 'AdminGothicFont'; src: url('${customFont}'); } :root { --heading-font: 'AdminGothicFont', 'Viaoda Libre', serif; }`
+    : '';
+
+  const customCalc = await getFileFromDB('global_asset_calcifer');
+  const calcHtml = customCalc ? `<img src="${customCalc}" style="width:100%;height:100%;object-fit:contain;">` : CALCIFER_SVG;
+  document.getElementById('calcifer-slot').innerHTML = calcHtml;
+  document.getElementById('stats-calcifer-slot').innerHTML = calcHtml;
+
+  const customHg = await getFileFromDB('global_asset_hourglass');
+  document.getElementById('hourglass-visual').innerHTML = customHg
+    ? `<img src="${customHg}" style="width:100%;height:100%;object-fit:contain;">`
+    : HOURGLASS_SVG;
+}
+
+// Чистые медальоны без подписей (включая розу и замок)
+function renderEmblemPickers() {
+  const keys = Object.keys(EMBLEMS);
+  document.getElementById('book-emblem-picker').innerHTML = keys.map(k => `
+    <div class="emblem-choice ${selectedEmblemKey === k ? 'selected' : ''}" data-key="${k}" onclick="selectBookEmblem('${k}')">
+      ${EMBLEMS[k]}
+    </div>
+  `).join('');
+
+  document.getElementById('profile-emblem-picker').innerHTML = keys.map(k => `
+    <div class="emblem-choice ${appData.profile.emblem === k && !appData.profile.avatar ? 'selected' : ''}" onclick="selectProfileEmblem('${k}')">
+      ${EMBLEMS[k]}
+    </div>
+  `).join('');
+}
+
+function selectBookEmblem(key) {
+  selectedEmblemKey = key;
+  document.querySelectorAll('#book-emblem-picker .emblem-choice').forEach(el => {
+    el.classList.toggle('selected', el.dataset.key === key);
+  });
+}
+
+function setBookColor(hex) { document.getElementById('book-color').value = hex; }
+
+// Серия дней (Кальцифер) и шапка
+function getTodayStr() { return new Date().toISOString().slice(0, 10); }
+
+function checkStreakContinuity() {
+  const last = appData.stats.lastReadDate;
+  if (!last) return;
+  const diff = Math.round((new Date(getTodayStr()) - new Date(last)) / 86400000);
+  if (diff > 1) { appData.stats.streak = 0; saveState(); }
+}
+
+function recordReadingActivity(secondsAdded = 0) {
+  const today = getTodayStr();
+  const last = appData.stats.lastReadDate;
+  if (last !== today) {
+    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    appData.stats.streak = (last === yesterday) ? (appData.stats.streak + 1) : 1;
+    appData.stats.lastReadDate = today;
+  }
+  appData.stats.totalSeconds = (appData.stats.totalSeconds || 0) + secondsAdded;
+  saveState();
+  updateTopbarUI();
+}
+
+function markTodayRead() {
+  recordReadingActivity(0);
+  renderStats();
+  renderHome();
+  alert('Кальцифер горит! Серия чтения: ' + appData.stats.streak + ' дн.');
+}
+
+function updateTopbarUI() {
+  document.getElementById('topbar-streak').textContent = appData.stats.streak || 0;
+  document.getElementById('topbar-username').textContent = appData.profile.name || appData.login;
+  const avBox = document.getElementById('topbar-avatar');
+  if (appData.profile.avatar) {
+    avBox.innerHTML = `<img src="${appData.profile.avatar}">`;
+  } else if (appData.profile.emblem && EMBLEMS[appData.profile.emblem]) {
+    avBox.innerHTML = `<div style="width:24px;height:24px;">${EMBLEMS[appData.profile.emblem]}</div>`;
+  }
+}
+
+// Главная страница
+function renderHome() {
+  const currentBook = appData.books.find(b => b.status === 'reading') || appData.books[0];
+  const contBox = document.getElementById('home-continue-box');
+
+  if (currentBook) {
+    const coverHtml = currentBook.cover
+      ? `<img src="${currentBook.cover}">`
+      : `<div style="width:100%;height:100%;background:${currentBook.color || '#5D3A28'};display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;">
+          <div style="width:36px;height:36px;">${EMBLEMS[currentBook.emblem] || EMBLEMS.cat}</div>
+          <small style="font-size:0.7rem;margin-top:4px;">${currentBook.title}</small>
+         </div>`;
+    const mins = Math.round((currentBook.timeSpent || 0) / 60);
+    contBox.innerHTML = `
+      <div class="continue-card">
+        <div class="continue-cover" style="cursor:pointer;" onclick="openBookDetailPage('${currentBook.id}')">${coverHtml}</div>
+        <div>
+          <small style="color:var(--accent-gold);font-weight:700;">ПРОДОЛЖИТЬ ЧТЕНИЕ</small>
+          <h2 style="margin:4px 0;cursor:pointer;" onclick="openBookDetailPage('${currentBook.id}')">${currentBook.title}</h2>
+          <p style="color:var(--ink-muted);font-size:0.9rem;margin-bottom:10px;">${currentBook.author} • ${mins} мин.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button onclick="openBookDetailPage('${currentBook.id}')">Открыть книгу</button>
+            <button class="secondary" onclick="jumpToTimerForBook('${currentBook.id}')">⏳ Таймер</button>
+          </div>
+        </div>
+      </div>
+    `;
+  } else {
+    contBox.innerHTML = `
+      <div>
+        <h3>Добро пожаловать в «Книжную полку»</h3>
+        <p style="color:var(--ink-muted);margin:8px 0 14px;">Добавьте первый фолиант на полку, выберите цвет переплёта и начните вести читательский дневник.</p>
+        <button onclick="openBookModal()">+ Добавить первую книгу</button>
+      </div>
+    `;
+  }
+
+  const target = appData.goals.targetCount || 24;
+  const doneCount = appData.books.filter(b => b.status === 'done').length;
+  const pct = Math.min(100, Math.round((doneCount / target) * 100));
+  document.getElementById('home-goal-text').textContent = `Прочитано ${doneCount} из ${target} книг (${pct}%)`;
+  document.getElementById('home-goal-bar').style.width = pct + '%';
+
+  renderShelvesInto('home-shelf-preview', appData.books.slice(0, 12));
+}
+
+// Деревянные полки и витрина книг
+function setLibraryView(mode) {
+  libraryViewMode = mode;
+  document.getElementById('library-shelf-container').classList.toggle('hidden', mode !== 'shelf');
+  document.getElementById('books-grid').classList.toggle('hidden', mode !== 'grid');
+  renderBooks();
+}
+
+function renderShelvesInto(containerId, booksList) {
+  const container = document.getElementById(containerId);
+  if (!booksList.length) {
+    container.innerHTML = `<div style="text-align:center;padding:24px;color:var(--ink-muted);font-style:italic;">На полках пока пусто...</div><div class="shelf-plank"></div>`;
+    return;
+  }
+  let html = '';
+  for (let i = 0; i < booksList.length; i += 8) {
+    const row = booksList.slice(i, i + 8);
+    html += `<div class="shelf-row">` + row.map(b => `
+      <div class="book-spine" style="background:${b.color || '#5D3A28'};" onclick="openBookDetailPage('${b.id}')" title="${b.title}">
+        <div class="spine-emblem">${EMBLEMS[b.emblem] || EMBLEMS.cat}</div>
+        <div class="spine-title">${b.title}</div>
+        <div style="font-size:0.65rem;">${b.status === 'done' && b.rating ? '★' + b.rating : '❖'}</div>
+      </div>
+    `).join('') + `</div><div class="shelf-plank"></div>`;
+  }
+  container.innerHTML = html;
+}
+
+function renderBooks() {
+  const q = document.getElementById('global-search').value.toLowerCase();
+  const st = document.getElementById('filter-status').value;
+
+  const filtered = appData.books.filter(b => {
+    const matchText = b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q);
+    const matchStatus = st === 'all' || b.status === st;
+    return matchText && matchStatus;
+  });
+
+  renderShelvesInto('library-shelf-container', filtered);
+
+  const grid = document.getElementById('books-grid');
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="ornate-card" style="grid-column:1/-1;text-align:center;"><p style="color:var(--ink-muted);font-style:italic;">Книги не найдены.</p></div>`;
+    return;
+  }
+
+  const statusMap = { reading: 'Читаю', done: 'Прочитано', planned: 'В планах' };
+  grid.innerHTML = filtered.map(b => {
+    const emblemSvg = EMBLEMS[b.emblem] || EMBLEMS.cat;
+    const coverHtml = b.cover
+      ? `<img src="${b.cover}">`
+      : `<div class="generated-cover" style="background:${b.color || '#5D3A28'};">${emblemSvg}<strong>${b.title}</strong><small style="opacity:0.85;margin-top:4px;">${b.author}</small></div>`;
+    const stars = (b.status === 'done' && b.rating) ? `<div style="color:var(--accent-gold);margin-top:4px;">${'★'.repeat(b.rating)}</div>` : '';
+
+    return `
+      <div class="ornate-card book-card" onclick="openBookDetailPage('${b.id}')">
+        <div>
+          <div class="book-cover-box" style="background:${b.color || '#5D3A28'};">
+            <span class="badge-pill">${statusMap[b.status]}</span>
+            ${coverHtml}
+          </div>
+          <h3>${b.title}</h3>
+          <p style="color:var(--ink-muted);font-size:0.88rem;">${b.author}</p>
+          ${stars}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// СТРАНИЦА ОТДЕЛЬНОЙ КНИГИ (как на скриншоте)
+function openBookDetailPage(bookId) {
+  activeBookId = bookId;
+  const b = appData.books.find(x => x.id === bookId);
+  if (!b) return;
+
+  switchTab('book-detail', null);
+
+  const coverEl = document.getElementById('bd-cover');
+  coverEl.style.background = b.color || '#5D3A28';
+  coverEl.innerHTML = b.cover
+    ? `<img src="${b.cover}">`
+    : `<div style="padding:10px;text-align:center;"><div style="width:46px;height:46px;margin:0 auto 6px;">${EMBLEMS[b.emblem] || EMBLEMS.cat}</div><small>${b.title}</small></div>`;
+
+  document.getElementById('bd-title').textContent = b.title;
+  document.getElementById('bd-author').textContent = b.author;
+
+  const statusLabels = { reading: '📖 Сейчас читаю', done: '✓ Прочитано', planned: '🕯️ В планах' };
+  document.getElementById('bd-status-tag').textContent = statusLabels[b.status] || '📖 Сейчас читаю';
+
+  // Оценка показывается только если книга прочитана
+  const ratingEl = document.getElementById('bd-rating-display');
+  ratingEl.textContent = (b.status === 'done' && b.rating) ? ('★'.repeat(b.rating) + '☆'.repeat(5 - b.rating)) : '';
+
+  document.getElementById('bd-finish-btn').classList.toggle('hidden', b.status === 'done');
+
+  const totalPages = Number(b.totalPages) || 100;
+  const pagesRead = Number(b.pagesRead) || 0;
+  const pct = b.status === 'done' ? 100 : Math.min(100, Math.round((pagesRead / totalPages) * 100));
+
+  document.getElementById('bd-progress-pct').textContent = pct + '%';
+  document.getElementById('bd-progress-bar').style.width = pct + '%';
+
+  const mins = Math.round((b.timeSpent || 0) / 60);
+  document.getElementById('bd-time').textContent = mins + ' мин';
+  document.getElementById('bd-sessions-label').textContent = `🕒 Сессии (${b.sessionsCount || (mins > 0 ? 1 : 0)})`;
+
+  if (progressUnitMode === 'pages') {
+    document.getElementById('bd-read-num').textContent = b.status === 'done' ? totalPages : pagesRead;
+    document.getElementById('bd-read-sub').textContent = `страниц / ${totalPages}`;
+  } else {
+    document.getElementById('bd-read-num').textContent = pct + '%';
+    document.getElementById('bd-read-sub').textContent = `из 100% (${totalPages} стр.)`;
+  }
+
+  document.getElementById('bd-started').textContent = b.startedDate || 'Не указана';
+  const finRow = document.getElementById('bd-finished-row');
+  if (b.status === 'done' && b.finishedDate) {
+    finRow.classList.remove('hidden');
+    document.getElementById('bd-finished').textContent = b.finishedDate;
+  } else {
+    finRow.classList.add('hidden');
+  }
+
+  document.getElementById('bd-desc').textContent = b.desc || 'Описание не добавлено.';
+  document.getElementById('bd-genre').textContent = b.genre || 'Художественная литература';
+  document.getElementById('bd-total-pages').textContent = totalPages;
+
+  // Записи дневника по этой книге
+  const diaryList = document.getElementById('bd-diary-list');
+  diaryList.innerHTML = (b.notes && b.notes.length)
+    ? b.notes.map(n => `
+      <div class="note-item">
+        <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--ink-muted);margin-bottom:4px;">
+          <strong>${n.type || '✒️ Запись'} ${n.page ? '• ' + n.page : ''}</strong>
+          <span>${n.date}</span>
+        </div>
+        <div>${n.text}</div>
+      </div>
+    `).join('')
+    : '<p style="color:var(--ink-muted);font-style:italic;font-size:0.88rem;text-align:center;">Записей в дневнике по этой книге пока нет.</p>';
+}
+
+function setProgressUnit(unit) {
+  progressUnitMode = unit;
+  document.getElementById('unit-pages-btn').classList.toggle('active', unit === 'pages');
+  document.getElementById('unit-pct-btn').classList.toggle('active', unit === 'percent');
+  openBookDetailPage(activeBookId);
+}
+
+function promptUpdateProgress() {
+  const b = appData.books.find(x => x.id === activeBookId);
+  const total = Number(b.totalPages) || 100;
+  if (progressUnitMode === 'pages') {
+    const val = prompt(`Сколько страниц прочитано? (из ${total})`, b.pagesRead || 0);
+    if (val === null) return;
+    b.pagesRead = Math.min(total, Math.max(0, Number(val) || 0));
+  } else {
+    const curPct = Math.round(((b.pagesRead || 0) / total) * 100);
+    const val = prompt('Введите процент прочтения (0–100):', curPct);
+    if (val === null) return;
+    const pct = Math.min(100, Math.max(0, Number(val) || 0));
+    b.pagesRead = Math.round((pct / 100) * total);
+  }
+  recordReadingActivity(0);
+  saveState();
+  openBookDetailPage(activeBookId);
+}
+
+function continueBookAction() {
+  const b = appData.books.find(x => x.id === activeBookId);
+  if (b.format === 'ebook' && b.fileName) {
+    openReader(b.id);
+  } else {
+    jumpToTimerForBook(b.id);
+  }
+}
+
+// Завершение книги и оценка ТОЛЬКО после прочтения
+function openFinishBookModal() {
+  document.getElementById('finish-date-input').value = getTodayStr();
+  document.getElementById('finish-rating-input').value = '5';
+  document.getElementById('finish-review-input').value = '';
+  document.getElementById('finish-modal').classList.add('open');
+}
+
+function confirmFinishBook() {
+  const b = appData.books.find(x => x.id === activeBookId);
+  b.status = 'done';
+  b.pagesRead = Number(b.totalPages) || 100;
+  b.finishedDate = document.getElementById('finish-date-input').value || getTodayStr();
+  b.rating = Number(document.getElementById('finish-rating-input').value);
+
+  const review = document.getElementById('finish-review-input').value.trim();
+  if (review) {
+    b.notes = b.notes || [];
+    b.notes.unshift({
+      type: '📜 Итоговый отзыв',
+      page: '',
+      date: new Date().toLocaleDateString('ru-RU'),
+      text: review
+    });
+  }
+
+  recordReadingActivity(0);
+  saveState();
+  closeModal('finish-modal');
+  openBookDetailPage(activeBookId);
+}
+
+// Добавление и редактирование книги (оценка скрыта, если статус не "Прочитано")
+function toggleEbookUpload() {
+  document.getElementById('ebook-upload-box').classList.toggle('hidden', document.getElementById('book-format').value !== 'ebook');
+}
+
+function toggleRatingFieldInModal() {
+  const isDone = document.getElementById('book-status').value === 'done';
+  document.getElementById('modal-rating-wrap').classList.toggle('hidden', !isDone);
+}
+
+function handleCoverFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => { document.getElementById('book-cover-url').value = ev.target.result; };
+  reader.readAsDataURL(file);
+}
+
+function openBookModal(bookId = null) {
+  document.getElementById('edit-book-id').value = bookId || '';
+  document.getElementById('book-file-input').value = '';
+  document.getElementById('book-file-status').textContent = '';
+
+  if (bookId) {
+    const b = appData.books.find(x => x.id === bookId);
+    document.getElementById('book-modal-title').textContent = 'Редактировать книгу';
+    document.getElementById('book-title').value = b.title;
+    document.getElementById('book-author').value = b.author;
+    document.getElementById('book-format').value = b.format;
+    document.getElementById('book-status').value = b.status;
+    document.getElementById('book-pages').value = b.totalPages || 300;
+    document.getElementById('book-genre').value = b.genre || '';
+    document.getElementById('book-rating').value = b.rating || 0;
+    document.getElementById('book-color').value = b.color || '#5D3A28';
+    document.getElementById('book-cover-url').value = b.cover || '';
+    document.getElementById('book-desc').value = b.desc || '';
+    selectBookEmblem(b.emblem || 'cat');
+    if (b.fileName) document.getElementById('book-file-status').textContent = 'Файл: ' + b.fileName;
+  } else {
+    document.getElementById('book-modal-title').textContent = 'Новый фолиант';
+    ['book-title', 'book-author', 'book-genre', 'book-cover-url', 'book-desc'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('book-pages').value = '300';
+    document.getElementById('book-format').value = 'paper';
+    document.getElementById('book-status').value = 'reading';
+    document.getElementById('book-rating').value = '0';
+    document.getElementById('book-color').value = '#5D3A28';
+    selectBookEmblem('cat');
+  }
+  toggleEbookUpload();
+  toggleRatingFieldInModal();
+  document.getElementById('book-modal').classList.add('open');
+}
+
+async function saveBook() {
+  const title = document.getElementById('book-title').value.trim();
+  const author = document.getElementById('book-author').value.trim();
+  if (!title || !author) { alert('Укажите название и автора.'); return; }
+
+  const editId = document.getElementById('edit-book-id').value;
+  const id = editId || ('book_' + Date.now());
+  const format = document.getElementById('book-format').value;
+  const status = document.getElementById('book-status').value;
+  const fileInput = document.getElementById('book-file-input');
+
+  let existing = editId ? appData.books.find(b => b.id === editId) : null;
+  let fileName = existing ? existing.fileName : '';
+
+  if (format === 'ebook' && fileInput.files[0]) {
+    const file = fileInput.files[0];
+    fileName = file.name;
+    await saveFileToDB(id, { name: file.name, type: file.type, buffer: await file.arrayBuffer() });
+  }
+
+  const bookObj = {
+    id, title, author, format, status,
+    totalPages: Number(document.getElementById('book-pages').value) || 300,
+    pagesRead: existing ? (existing.pagesRead || 0) : 0,
+    genre: document.getElementById('book-genre').value.trim() || 'Художественная литература',
+    rating: status === 'done' ? Number(document.getElementById('book-rating').value) : 0,
+    color: document.getElementById('book-color').value,
+    emblem: selectedEmblemKey,
+    cover: document.getElementById('book-cover-url').value.trim(),
+    desc: document.getElementById('book-desc').value.trim(),
+    fileName,
+    startedDate: existing ? existing.startedDate : new Date().toLocaleDateString('ru-RU'),
+    finishedDate: status === 'done' ? (existing?.finishedDate || getTodayStr()) : '',
+    notes: existing ? existing.notes : [],
+    timeSpent: existing ? (existing.timeSpent || 0) : 0,
+    sessionsCount: existing ? (existing.sessionsCount || 0) : 0
+  };
+
+  if (editId) {
+    const idx = appData.books.findIndex(b => b.id === editId);
+    appData.books[idx] = bookObj;
+  } else {
+    appData.books.unshift(bookObj);
+  }
+
+  saveState();
+  closeModal('book-modal');
+  renderBooks();
+  renderHome();
+  if (editId) openBookDetailPage(id);
+}
+
+function deleteBook(id) {
+  if (!confirm('Удалить эту книгу с полки?')) return;
+  appData.books = appData.books.filter(b => b.id !== id);
+  saveState();
+  switchTab('library', document.querySelector('[data-tab=library]'));
+}
+
+// ИСПРАВЛЕННАЯ ЧИТАЛКА: PDF (через pdf.js canvas) и DOCX (через mammoth + автономный распаковщик ZIP/XML)
+async function extractDocxFallback(arrayBuffer) {
+  const bytes = new Uint8Array(arrayBuffer);
+  const view = new DataView(arrayBuffer);
+  let pos = 0;
+  while (pos + 30 < bytes.length) {
+    if (view.getUint32(pos, true) !== 0x04034b50) break;
+    const method = view.getUint16(pos + 8, true);
+    const compSize = view.getUint32(pos + 18, true);
+    const nameLen = view.getUint16(pos + 26, true);
+    const extraLen = view.getUint16(pos + 28, true);
+    const name = new TextDecoder().decode(bytes.slice(pos + 30, pos + 30 + nameLen));
+    const dataStart = pos + 30 + nameLen + extraLen;
+    const compData = bytes.slice(dataStart, dataStart + compSize);
+
+    if (name === 'word/document.xml') {
+      let xmlBytes = compData;
+      if (method === 8 && window.DecompressionStream) {
+        const ds = new DecompressionStream('deflate-raw');
+        const writer = ds.writable.getWriter();
+        writer.write(compData);
+        writer.close();
+        xmlBytes = new Uint8Array(await new Response(ds.readable).arrayBuffer());
+      }
+      const xmlText = new TextDecoder('utf-8').decode(xmlBytes);
+      const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
+      const paras = Array.from(doc.getElementsByTagName('w:p')).map(p =>
+        Array.from(p.getElementsByTagName('w:t')).map(t => t.textContent).join('')
+      );
+      return paras.filter(Boolean).join('\n\n');
+    }
+    pos = dataStart + compSize;
+  }
+  throw new Error('Не удалось извлечь текст из DOCX.');
+}
+
+async function openReader(bookId) {
+  activeBookId = bookId;
+  const b = appData.books.find(x => x.id === bookId);
+  const fileRecord = await getFileFromDB(bookId);
+  if (!fileRecord) { alert('Файл книги не найден в памяти браузера.'); return; }
+
+  document.getElementById('reader-book-title').textContent = b.title;
+  const vp = document.getElementById('reader-viewport');
+  const extBtn = document.getElementById('pdf-external-btn');
+  extBtn.classList.add('hidden');
+  vp.innerHTML = 'Открытие рукописи...';
+  document.getElementById('reader-modal').classList.add('open');
+
+  const ext = fileRecord.name.split('.').pop().toLowerCase();
+  try {
+    if (ext === 'txt') {
+      vp.textContent = new TextDecoder('utf-8').decode(fileRecord.buffer);
+    } else if (ext === 'fb2') {
+      const xmlStr = new TextDecoder('utf-8').decode(fileRecord.buffer);
+      const doc = new DOMParser().parseFromString(xmlStr, 'text/xml');
+      vp.textContent = Array.from(doc.querySelectorAll('body p')).map(p => p.textContent).join('\n\n') || doc.body.textContent;
+    } else if (ext === 'docx') {
+      if (window.mammoth) {
+        const res = await mammoth.extractRawText({ arrayBuffer: fileRecord.buffer });
+        vp.textContent = res.value;
+      } else {
+        vp.textContent = await extractDocxFallback(fileRecord.buffer);
+      }
+    } else if (ext === 'pdf') {
+      const blob = new Blob([fileRecord.buffer], { type: 'application/pdf' });
+      currentPdfBlobUrl = URL.createObjectURL(blob);
+      extBtn.classList.remove('hidden');
+
+      if (window.pdfjsLib) {
+        vp.innerHTML = '';
+        const pdf = await pdfjsLib.getDocument({ data: fileRecord.buffer.slice(0) }).promise;
+        const limit = Math.min(pdf.numPages, 50);
+        for (let i = 1; i <= limit; i++) {
+          const page = await pdf.getPage(i);
+          const viewport = page.getViewport({ scale: 1.35 });
+          const canvas = document.createElement('canvas');
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+          await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+          vp.appendChild(canvas);
+        }
+        if (pdf.numPages > 50) {
+          vp.insertAdjacentHTML('beforeend', `<p style="text-align:center;">Показаны первые 50 страниц из ${pdf.numPages}. Полный файл доступен по кнопке «Открыть PDF в браузере».</p>`);
+        }
+      } else {
+        vp.innerHTML = `<iframe src="${currentPdfBlobUrl}" style="width:100%;height:100%;border:none;"></iframe>`;
+      }
+    } else {
+      vp.textContent = 'Этот формат пока не поддерживается.';
+    }
+  } catch (err) {
+    vp.textContent = 'Не удалось прочитать файл: ' + err.message;
+  }
+}
+
+function openPdfExternal() {
+  if (currentPdfBlobUrl) window.open(currentPdfBlobUrl, '_blank');
+}
+
+function changeFontSize(d) {
+  const vp = document.getElementById('reader-viewport');
+  const cur = parseInt(window.getComputedStyle(vp).fontSize);
+  vp.style.fontSize = Math.max(12, Math.min(30, cur + d)) + 'px';
+}
+function setReaderTheme(cls) { document.getElementById('reader-viewport').className = cls; }
+function saveSelectionAsQuote() {
+  const sel = window.getSelection().toString().trim();
+  if (!sel) { alert('Выделите фрагмент текста в читалке.'); return; }
+  const b = appData.books.find(x => x.id === activeBookId);
+  if (b) {
+    b.notes = b.notes || [];
+    b.notes.unshift({ type: '❝ Цитата', page: '', date: new Date().toLocaleDateString('ru-RU'), text: '«' + sel + '»' });
+    recordReadingActivity(0);
+    saveState();
+    alert('Цитата сохранена в читательский дневник!');
+  }
+}
+
+// ВИШЛИСТ
+function addWishlistItem() {
+  const t = document.getElementById('wish-title').value.trim();
+  const a = document.getElementById('wish-author').value.trim();
+  if (!t) return;
+  appData.wishlist = appData.wishlist || [];
+  appData.wishlist.unshift({ id: 'wish_' + Date.now(), title: t, author: a || 'Автор не указан' });
+  document.getElementById('wish-title').value = '';
+  document.getElementById('wish-author').value = '';
+  saveState();
+  renderWishlist();
+}
+
+function moveWishToLibrary(idx) {
+  const item = appData.wishlist[idx];
+  appData.books.unshift({
+    id: 'book_' + Date.now(),
+    title: item.title,
+    author: item.author,
+    format: 'paper',
+    status: 'reading',
+    totalPages: 300,
+    pagesRead: 0,
+    genre: 'Художественная литература',
+    rating: 0,
+    color: '#5D3A28',
+    emblem: 'cat',
+    cover: '',
+    desc: '',
+    startedDate: new Date().toLocaleDateString('ru-RU'),
+    notes: [],
+    timeSpent: 0,
+    sessionsCount: 0
+  });
+  appData.wishlist.splice(idx, 1);
+  saveState();
+  renderWishlist();
+  alert('Книга перенесена из вишлиста на вашу полку!');
+}
+
+function renderWishlist() {
+  const list = appData.wishlist || [];
+  document.getElementById('wishlist-list').innerHTML = list.length
+    ? list.map((w, i) => `
+      <div class="note-item" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div><strong>✨ ${w.title}</strong> -- <span style="color:var(--ink-muted);">${w.author}</span></div>
+        <div style="display:flex;gap:6px;">
+          <button class="secondary" onclick="moveWishToLibrary(${i})">📚 На полку</button>
+          <button class="danger" onclick="appData.wishlist.splice(${i},1);saveState();renderWishlist();">✕</button>
+        </div>
+      </div>
+    `).join('')
+    : '<p style="color:var(--ink-muted);font-style:italic;">Ваш вишлист пока пуст.</p>';
+}
+
+// ЧИТАТЕЛЬСКИЙ ДНЕВНИК И ОБЩИЕ ЗАМЕТКИ
+function openDiaryEntryModal(preselectBookId = '') {
+  const sel = document.getElementById('diary-entry-book');
+  sel.innerHTML = '<option value="">-- Свободная заметка (без книги) --</option>' +
+    appData.books.map(b => `<option value="${b.id}" ${b.id === preselectBookId ? 'selected' : ''}>${b.title} (${b.author})</option>`).join('');
+  document.getElementById('diary-entry-page').value = '';
+  document.getElementById('diary-entry-text').value = '';
+  document.getElementById('diary-modal').classList.add('open');
+}
+
+function saveDiaryEntry() {
+  const bookId = document.getElementById('diary-entry-book').value;
+  const type = document.getElementById('diary-entry-type').value;
+  const page = document.getElementById('diary-entry-page').value.trim();
+  const text = document.getElementById('diary-entry-text').value.trim();
+  if (!text) { alert('Напишите текст записи.'); return; }
+
+  const entry = { type, page, date: new Date().toLocaleDateString('ru-RU'), text };
+  if (bookId) {
+    const b = appData.books.find(x => x.id === bookId);
+    b.notes = b.notes || [];
+    b.notes.unshift(entry);
+  } else {
+    appData.freeNotes = appData.freeNotes || [];
+    appData.freeNotes.unshift(entry);
+  }
+
+  recordReadingActivity(0);
+  saveState();
+  closeModal('diary-modal');
+  if (document.getElementById('tab-book-detail').classList.contains('active') && activeBookId) {
+    openBookDetailPage(activeBookId);
+  } else {
+    renderDiaryTab();
+  }
+}
+
+function renderDiaryTab() {
+  const filter = document.getElementById('diary-book-filter');
+  const curVal = filter.value;
+  filter.innerHTML = '<option value="all">Все книги и свободные заметки</option><option value="free">Только свободные заметки</option>' +
+    appData.books.map(b => `<option value="${b.id}" ${curVal === b.id ? 'selected' : ''}>${b.title}</option>`).join('');
+
+  let allEntries = [];
+  if (filter.value === 'all' || filter.value === 'free') {
+    (appData.freeNotes || []).forEach(n => allEntries.push({ ...n, bookTitle: 'Личная заметка' }));
+  }
+  appData.books.forEach(b => {
+    if (filter.value === 'all' || filter.value === b.id) {
+      (b.notes || []).forEach(n => allEntries.push({ ...n, bookTitle: b.title }));
+    }
+  });
+
+  document.getElementById('diary-all-list').innerHTML = allEntries.length
+    ? allEntries.map(e => `
+      <div class="note-item">
+        <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:var(--ink-muted);margin-bottom:4px;">
+          <span><strong>${e.type || '✒️ Запись'}</strong> • 📖 ${e.bookTitle} ${e.page ? '(' + e.page + ')' : ''}</span>
+          <span>${e.date}</span>
+        </div>
+        <div>${e.text}</div>
+      </div>
+    `).join('')
+    : '<p style="color:var(--ink-muted);font-style:italic;">В читательском дневнике пока нет записей.</p>';
+}
+
+// КАЛЕНДАРЬ (прочитанные книги + цели + события)
+function changeCalMonth(delta) {
+  calMonth += delta;
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const months = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+  document.getElementById('cal-month-title').textContent = `${months[calMonth]} ${calYear}`;
+
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const offset = firstDay === 0 ? 6 : firstDay - 1;
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const todayStr = getTodayStr();
+
+  let html = '';
+  for (let i = 0; i < offset; i++) html += `<div class="cal-day empty"></div>`;
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const finishedBooks = appData.books.filter(b => b.status === 'done' && b.finishedDate === dateStr);
+    const events = (appData.calendarEvents && appData.calendarEvents[dateStr]) || [];
+
+    const badgesHtml = [
+      ...finishedBooks.map(b => `<div class="cal-dot-book">📖 ${b.title}</div>`),
+      ...events.map(ev => `<div class="cal-dot-event">${ev.text}</div>`)
+    ].join('');
+
+    html += `
+      <div class="cal-day ${dateStr === todayStr ? 'today' : ''}" onclick="openCalDayModal('${dateStr}')">
+        <strong>${d}</strong>
+        <div class="cal-badges">${badgesHtml}</div>
+      </div>
+    `;
+  }
+  document.getElementById('cal-days-grid').innerHTML = html;
+}
+
+function openCalDayModal(dateStr) {
+  selectedCalDate = dateStr;
+  document.getElementById('cal-modal-date-title').textContent = 'События на ' + dateStr;
+  const finishedBooks = appData.books.filter(b => b.status === 'done' && b.finishedDate === dateStr);
+  const events = (appData.calendarEvents && appData.calendarEvents[dateStr]) || [];
+
+  let itemsHtml = finishedBooks.map(b => `<div class="note-item">📖 <strong>Прочитана книга:</strong> ${b.title} (${b.author})</div>`).join('');
+  itemsHtml += events.map((ev, idx) => `
+    <div class="note-item" style="display:flex;justify-content:space-between;align-items:center;">
+      <span><strong>${ev.type}:</strong> ${ev.text}</span>
+      <button class="danger" style="padding:2px 8px;" onclick="removeCalEvent('${dateStr}', ${idx})">✕</button>
+    </div>
+  `).join('');
+
+  document.getElementById('cal-day-items').innerHTML = itemsHtml || '<p style="color:var(--ink-muted);font-style:italic;">На эту дату записей пока нет.</p>';
+  document.getElementById('cal-event-text').value = '';
+  document.getElementById('cal-modal').classList.add('open');
+}
+
+function addCalendarEvent() {
+  const type = document.getElementById('cal-event-type').value;
+  const text = document.getElementById('cal-event-text').value.trim();
+  if (!text) return;
+  appData.calendarEvents = appData.calendarEvents || {};
+  appData.calendarEvents[selectedCalDate] = appData.calendarEvents[selectedCalDate] || [];
+  appData.calendarEvents[selectedCalDate].push({ type, text });
+  saveState();
+  openCalDayModal(selectedCalDate);
+  renderCalendar();
+}
+
+function removeCalEvent(dateStr, idx) {
+  appData.calendarEvents[dateStr].splice(idx, 1);
+  saveState();
+  openCalDayModal(dateStr);
+  renderCalendar();
+}
+
+// ТАЙМЕР, СТАТИСТИКА, КЛУБ, ЦЕЛИ, АДМИН-ПАНЕЛЬ И ПРОФИЛЬ
+let timerInterval = null, timerMode = 'stopwatch', elapsedSeconds = 0, countdownTarget = 900, recordedInSession = 0;
+
+function populateTimerBooks() {
+  document.getElementById('timer-book-select').innerHTML = appData.books.length
+    ? appData.books.map(b => `<option value="${b.id}">${b.title} (${b.author})</option>`).join('')
+    : '<option value="">Сначала добавьте книгу</option>';
+}
+
+function jumpToTimerForBook(bookId) {
+  switchTab('timer', document.querySelector('[data-tab=timer]'));
+  document.getElementById('timer-book-select').value = bookId;
+}
+
+function formatHMS(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  return [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60].map(n => String(n).padStart(2, '0')).join(':');
+}
+
+function setTimerMode(mode) {
+  stopTimerInterval(); timerMode = mode; elapsedSeconds = 0; recordedInSession = 0;
+  document.getElementById('tmode-sw').className = mode === 'stopwatch' ? '' : 'secondary';
+  document.getElementById('tmode-cd').className = mode === 'countdown' ? '' : 'secondary';
+  document.getElementById('tmode-presets').classList.toggle('hidden', mode !== 'countdown');
+  updateTimerDigits();
+}
+
+function setCountdownMinutes(m) { stopTimerInterval(); countdownTarget = m * 60; elapsedSeconds = 0; recordedInSession = 0; updateTimerDigits(); }
+function updateTimerDigits() {
+  const val = timerMode === 'stopwatch' ? elapsedSeconds : Math.max(0, countdownTarget - elapsedSeconds);
+  document.getElementById('timer-display').textContent = formatHMS(val);
+}
+
+function toggleTimer() {
+  const btn = document.getElementById('timer-start-btn');
+  const hg = document.getElementById('hourglass-visual');
+  if (timerInterval) { stopTimerInterval(); }
+  else {
+    btn.textContent = '⏸ Пауза'; hg.classList.add('running');
+    timerInterval = setInterval(() => {
+      elapsedSeconds++; updateTimerDigits();
+      if (timerMode === 'countdown' && elapsedSeconds >= countdownTarget) { stopTimerInterval(); saveTimerSession(); alert('⏳ Время вышло!'); }
+    }, 1000);
+  }
+}
+
+function stopTimerInterval() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  document.getElementById('timer-start-btn').textContent = '▶ Старт';
+  document.getElementById('hourglass-visual').classList.remove('running');
+}
+
+function resetTimer() { stopTimerInterval(); elapsedSeconds = 0; recordedInSession = 0; updateTimerDigits(); }
+
+function saveTimerSession() {
+  const delta = elapsedSeconds - recordedInSession;
+  if (delta <= 0) { alert('Сначала запустите таймер.'); return; }
+  const b = appData.books.find(x => x.id === document.getElementById('timer-book-select').value);
+  if (b) { b.timeSpent = (b.timeSpent || 0) + delta; b.sessionsCount = (b.sessionsCount || 0) + 1; }
+  recordedInSession = elapsedSeconds;
+  recordReadingActivity(delta);
+  alert(`Записано ${Math.max(1, Math.round(delta / 60))} мин. чтения!`);
+}
+
+function renderStats() {
+  const sec = appData.stats.totalSeconds || 0;
+  document.getElementById('stat-streak').textContent = appData.stats.streak || 0;
+  document.getElementById('stat-time').textContent = `${Math.floor(sec / 3600)} ч ${Math.floor((sec % 3600) / 60)} м`;
+  const total = appData.books.length, done = appData.books.filter(b => b.status === 'done').length;
+  const reading = appData.books.filter(b => b.status === 'reading').length, planned = appData.books.filter(b => b.status === 'planned').length;
+  const notes = appData.books.reduce((a, b) => a + (b.notes ? b.notes.length : 0), 0) + (appData.freeNotes?.length || 0);
+  document.getElementById('stat-done').textContent = `${done} / ${total}`;
+  document.getElementById('stat-notes').textContent = notes;
+  const pct = n => total ? Math.round((n / total) * 100) : 0;
+  document.getElementById('stats-bars').innerHTML = `
+    <div style="margin-bottom:8px;"><small>Прочитано (${done})</small><div class="bar-track"><div class="bar-fill" style="width:${pct(done)}%"></div></div></div>
+    <div style="margin-bottom:8px;"><small>Сейчас читаю (${reading})</small><div class="bar-track"><div class="bar-fill" style="width:${pct(reading)}%"></div></div></div>
+    <div><small>В планах (${planned})</small><div class="bar-track"><div class="bar-fill" style="width:${pct(planned)}%"></div></div></div>
+  `;
+}
+
+// Клуб совместного чтения
+function encodeRoom(r) { return btoa(unescape(encodeURIComponent(JSON.stringify(r)))); }
+function decodeRoom(s) { return JSON.parse(decodeURIComponent(escape(atob(s.includes('#room=') ? s.split('#room=')[1].trim() : s.trim())))); }
+
+function renderClubUI() {
+  document.getElementById('club-book-select').innerHTML = appData.books.length
+    ? appData.books.map(b => `<option value="${b.id}">${b.title}</option>`).join('')
+    : '<option value="">Добавьте книгу</option>';
+  const list = document.getElementById('club-rooms-list');
+  if (!appData.clubRooms.length) { list.innerHTML = '<p style="color:var(--ink-muted);font-style:italic;">Комнат пока нет.</p>'; return; }
+  list.innerHTML = appData.clubRooms.map((r, idx) => {
+    const code = encodeRoom(r);
+    const link = `${location.origin}${location.pathname}#room=${code}`;
+    const members = r.members.map(m => `<div style="margin-bottom:6px;"><div style="display:flex;justify-content:space-between;font-size:0.88rem;"><strong>🕯️ ${m.name}</strong><span>${m.progress}%</span></div><div class="bar-track" style="height:10px;"><div class="bar-fill" style="width:${m.progress}%"></div></div></div>`).join('');
+    const quotes = (r.quotes || []).map(q => `<div class="note-item"><small>${q.author} • ${q.date}</small><div>${q.text}</div></div>`).join('');
+    return `<div class="ornate-card" style="margin-bottom:14px;"><div style="display:flex;justify-content:space-between;"><h3>📖 ${r.bookTitle}</h3><button class="danger" onclick="appData.clubRooms.splice(${idx},1);saveState();renderClubUI();">Удалить</button></div><div style="margin:10px 0;">${members}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;"><input type="number" id="cprog-${idx}" min="0" max="100" placeholder="Ваш %" style="max-width:110px;margin:0;"><button class="secondary" onclick="updateClubProg(${idx})">Обновить %</button><button onclick="copyClubInvite('${code}','${link}')">📋 Пригласить друга</button></div><div style="display:flex;gap:8px;"><input type="text" id="cquote-${idx}" placeholder="Цитата..." style="margin:0;"><button onclick="addClubQuote(${idx})">Отправить</button></div><div style="margin-top:8px;">${quotes}</div></div>`;
+  }).join('');
+}
+
+function createClubRoom() {
+  const b = appData.books.find(x => x.id === document.getElementById('club-book-select').value);
+  if (!b) return;
+  const me = appData.profile.name || appData.login;
+  appData.clubRooms.unshift({ id: 'room_' + Date.now(), bookTitle: b.title, members: [{ name: me, progress: Number(document.getElementById('club-my-progress').value) || 0 }], quotes: [] });
+  saveState(); renderClubUI();
+}
+
+function joinClubByCode() {
+  try {
+    const inc = decodeRoom(document.getElementById('club-invite-input').value);
+    const me = appData.profile.name || appData.login;
+    const idx = appData.clubRooms.findIndex(r => r.id === inc.id);
+    if (idx >= 0) {
+      inc.members.forEach(im => { const m = appData.clubRooms[idx].members.find(x => x.name === im.name); if (m && im.name !== me) m.progress = im.progress; else if (!m) appData.clubRooms[idx].members.push(im); });
+      appData.clubRooms[idx].quotes = inc.quotes || [];
+    } else {
+      if (!inc.members.some(m => m.name === me)) inc.members.push({ name: me, progress: 0 });
+      appData.clubRooms.unshift(inc);
+    }
+    document.getElementById('club-invite-input').value = ''; saveState(); renderClubUI();
+  } catch { alert('Неверный код приглашения.'); }
+}
+
+function checkIncomingClubLink() {
+  if (location.hash.startsWith('#room=')) {
+    const code = location.hash.slice(6);
+    history.replaceState(null, '', location.pathname);
+    switchTab('club', document.querySelector('[data-tab=club]'));
+    document.getElementById('club-invite-input').value = code;
+    joinClubByCode();
+  }
+}
+
+function updateClubProg(idx) {
+  const val = Number(document.getElementById('cprog-' + idx).value);
+  if (isNaN(val)) return;
+  const me = appData.profile.name || appData.login;
+  const m = appData.clubRooms[idx].members.find(x => x.name === me);
+  if (m) m.progress = Math.min(100, Math.max(0, val));
+  saveState(); renderClubUI();
+}
+
+function addClubQuote(idx) {
+  const inp = document.getElementById('cquote-' + idx);
+  if (!inp.value.trim()) return;
+  appData.clubRooms[idx].quotes.unshift({ author: appData.profile.name || appData.login, date: new Date().toLocaleDateString('ru-RU'), text: inp.value.trim() });
+  inp.value = ''; saveState(); renderClubUI();
+}
+
+function copyClubInvite(code, link) {
+  const txt = link.startsWith('http') ? link : code;
+  navigator.clipboard?.writeText(txt).then(() => alert('Код скопирован!'), () => prompt('Скопируйте код:', txt));
+}
+
+// Цели на год
+function renderGoalsUI() {
+  const target = appData.goals.targetCount || 24;
+  document.getElementById('goal-target-input').value = target;
+  const done = Math.max(appData.books.filter(b => b.status === 'done').length, appData.goals.items.filter(i => i.done).length);
+  const pct = Math.min(100, Math.round((done / target) * 100));
+  document.getElementById('goal-progress-label').textContent = `${done} / ${target} книг (${pct}%)`;
+  document.getElementById('goal-progress-bar').style.width = pct + '%';
+  document.getElementById('goal-items-list').innerHTML = appData.goals.items.map((it, i) => `
+    <div class="note-item" style="display:flex;justify-content:space-between;align-items:center;">
+      <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;${it.done ? 'text-decoration:line-through;opacity:0.65;' : ''}">
+        <input type="checkbox" ${it.done ? 'checked' : ''} onchange="appData.goals.items[${i}].done=!appData.goals.items[${i}].done;saveState();renderGoalsUI();" style="width:auto;margin:0;">
+        <span>${it.title}</span>
+      </label>
+      <button class="danger" style="padding:3px 8px;" onclick="appData.goals.items.splice(${i},1);saveState();renderGoalsUI();">✕</button>
+    </div>
+  `).join('');
+}
+function saveYearGoalTarget() { appData.goals.targetCount = Math.max(1, Number(document.getElementById('goal-target-input').value) || 24); saveState(); renderGoalsUI(); }
+function addGoalBookItem() { const inp = document.getElementById('new-goal-book'); if (!inp.value.trim()) return; appData.goals.items.push({ title: inp.value.trim(), done: false }); inp.value = ''; saveState(); renderGoalsUI(); }
+
+// АДМИН-ПАНЕЛЬ: просмотр книг всех остальных пользователей
+function renderAdminPanel() {
+  const container = document.getElementById('admin-users-list');
+  let usersHtml = '';
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith('lg_v3_user_')) {
+      const u = JSON.parse(localStorage.getItem(k));
+      const booksHtml = (u.books || []).length
+        ? u.books.map(b => `<li><strong>${b.title}</strong> (${b.author}) -- ${b.status === 'done' ? 'Прочитано ★' + (b.rating || 0) : (b.status === 'reading' ? 'Читает' : 'В планах')}</li>`).join('')
+        : '<li style="color:var(--ink-muted);font-style:italic;">На полках пока пусто</li>';
+      usersHtml += `
+        <div class="ornate-card" style="margin-bottom:14px;background:var(--bg-panel);">
+          <h3>🕯️ Читатель: ${u.profile?.name || u.login} <small style="color:var(--ink-muted);">(@${u.login})</small></h3>
+          <p style="font-size:0.85rem;color:var(--ink-muted);margin-bottom:8px;">Книг в архиве: ${(u.books || []).length} • Серия дней: ${u.stats?.streak || 0} 🔥</p>
+          <ul style="padding-left:20px;font-size:0.9rem;">${booksHtml}</ul>
+        </div>
+      `;
+    }
+  }
+  container.innerHTML = usersHtml || '<p>Других пользователей пока нет.</p>';
+}
+
+// Профиль
+function loadProfileUI() {
+  const p = appData.profile;
+  document.getElementById('prof-name').value = p.name || '';
+  document.getElementById('prof-status').value = p.status || '';
+  document.getElementById('prof-bio').value = p.bio || '';
+  const box = document.getElementById('profile-avatar-box');
+  if (p.avatar) box.innerHTML = `<img src="${p.avatar}" style="width:100%;height:100%;object-fit:cover;">`;
+  else if (p.emblem && EMBLEMS[p.emblem]) box.innerHTML = `<div style="width:84px;height:84px;">${EMBLEMS[p.emblem]}</div>`;
+
+  document.getElementById('prof-fav-book').innerHTML = '<option value="">-- Не выбрана --</option>' +
+    appData.books.map(b => `<option value="${b.id}" ${p.favBookId === b.id ? 'selected' : ''}>${b.title}</option>`).join('');
+  renderEmblemPickers();
+}
+
+function selectProfileEmblem(key) { appData.profile.avatar = ''; appData.profile.emblem = key; saveState(); loadProfileUI(); updateTopbarUI(); }
+function uploadAvatar(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader(); r.onload = ev => { appData.profile.avatar = ev.target.result; saveState(); loadProfileUI(); updateTopbarUI(); }; r.readAsDataURL(f);
+}
+function saveProfile() {
+  appData.profile.name = document.getElementById('prof-name').value.trim();
+  appData.profile.status = document.getElementById('prof-status').value.trim();
+  appData.profile.bio = document.getElementById('prof-bio').value.trim();
+  appData.profile.favBookId = document.getElementById('prof-fav-book').value;
+  saveState(); updateTopbarUI(); alert('Профиль сохранён!');
+}
+function exportBackup() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' }));
+  a.download = `bookshelf_${appData.login}.json`; a.click();
+}
+function importBackup(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader(); r.onload = ev => { try { const d = JSON.parse(ev.target.result); if (!d.books) throw new Error(); appData = d; saveState(); initApp(); alert('Восстановлено!'); } catch { alert('Ошибка JSON.'); } }; r.readAsText(f);
+}
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js');
+  }
+</script>
+</body>
+</html>
